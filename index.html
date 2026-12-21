@@ -2051,6 +2051,7 @@
        PART 3: 3D 立体旋转爱心照片星球 & MediaPipe 手势互动宇宙
        ========================================================================= -->
   <section id="view-particles" class="page block-page hidden" style="background:radial-gradient(ellipse at center, #141129 0%, #070814 100%);color:#ffffff;overflow:hidden;">
+    <canvas id="webgl-galaxy-canvas" style="position: fixed; inset: 0px; width: 100%; height: 100%; z-index: 0; pointer-events: none;"></canvas>
     <canvas id="particle-magic-canvas" style="position: fixed; inset: 0px; width: 100%; height: 100%; z-index: 1; touch-action: none; cursor: grab;" width="2746" height="1644"></canvas>
 
     <!-- 3D 轨道拍立得照片容器 -->
@@ -4988,6 +4989,341 @@
         }
       })();
 
+      /* =====================================================================
+         NATIVE WEBGL GPU SHADER 3D IRREGULAR MILKY WAY GALAXY (12,000 PARTICLES)
+         Zero external CDN deps · Additive HDR Bloom · 360° Free Palm Rotation
+         ===================================================================== */
+      const webglGalaxyCanvas = $('webgl-galaxy-canvas');
+      let webglGalaxyReady = false;
+      let glGal = null;
+      let glGalProg = null;
+      let glGalUniforms = null;
+      let glGalCount = 0;
+      let glGalVao = null;
+
+      function initWebGLMilkyWay() {
+        if (!webglGalaxyCanvas || webglGalaxyReady) return webglGalaxyReady;
+        try {
+          const gl = webglGalaxyCanvas.getContext('webgl', {
+            alpha: false,
+            antialias: false,
+            depth: false,
+            powerPreference: 'high-performance',
+            preserveDrawingBuffer: false
+          }) || webglGalaxyCanvas.getContext('experimental-webgl', { alpha: false, depth: false });
+          if (!gl) return false;
+          glGal = gl;
+
+          const vsSrc = `
+            precision highp float;
+            attribute vec3 aPos;
+            attribute vec3 aColor;
+            attribute float aSize;
+            attribute float aSeed;
+            attribute float aKind;
+
+            uniform float uTime;
+            uniform float uYaw;
+            uniform float uPitch;
+            uniform float uRoll;
+            uniform float uDispersion;
+            uniform float uAudio;
+            uniform float uZoom;
+            uniform vec2 uRes;
+
+            varying vec3 vColor;
+            varying float vAlpha;
+            varying float vKind;
+
+            void main() {
+              // 1. 不规则星河自转与旋转加速时的离心弥散湍流
+              float r = length(aPos.xz);
+              float swirlAngle = uTime * (0.045 / (0.45 + r * 0.38)) + uDispersion * (0.28 * sin(aSeed * 6.2831 + r));
+              float cs = cos(swirlAngle), sn = sin(swirlAngle);
+              vec3 p = vec3(
+                aPos.x * cs - aPos.z * sn,
+                aPos.y,
+                aPos.x * sn + aPos.z * cs
+              );
+
+              // 旋转时星河向外呼吸弥散 + 不规则三维波浪扰动
+              float dispWave = 1.0 + uDispersion * (0.22 + 0.18 * sin(aSeed * 19.3 + uTime * 2.4)) + uAudio * 0.08;
+              p *= dispWave;
+              p.y += sin(uTime * 0.65 + aSeed * 12.7 + r * 1.4) * (0.035 + uDispersion * 0.14);
+
+              // 2. 360° 全向三轴自由旋转（Yaw -> Pitch -> Roll）
+              float cy = cos(uYaw), sy = sin(uYaw);
+              vec3 p1 = vec3(p.x * cy - p.z * sy, p.y, p.x * sy + p.z * cy);
+
+              float cx = cos(uPitch), sx = sin(uPitch);
+              vec3 p2 = vec3(p1.x, p1.y * cx - p1.z * sx, p1.y * sx + p1.z * cx);
+
+              float cz = cos(uRoll), sz = sin(uRoll);
+              vec3 p3 = vec3(p2.x * cz - p2.y * sz, p2.x * sz + p2.y * cz, p2.z);
+
+              // 3. 纵深透视投影（星海环绕在镜头四周，360° 无死角）
+              float camDist = 4.9 / max(0.65, uZoom);
+              float zDepth = p3.z + camDist;
+              if (zDepth < 0.35) {
+                gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+                gl_PointSize = 0.0;
+                vAlpha = 0.0;
+                return;
+              }
+
+              float fov = 1.85;
+              float aspect = uRes.x / max(1.0, uRes.y);
+              float ndcX = (p3.x * fov) / (zDepth * aspect);
+              float ndcY = (p3.y * fov) / zDepth;
+
+              gl_Position = vec4(ndcX, ndcY, 0.0, 1.0);
+
+              float twinkle = 0.62 + 0.38 * sin(uTime * (1.4 + mod(aSeed * 7.3, 2.8)) + aSeed * 31.4);
+              float depthScale = clamp(4.6 / zDepth, 0.25, 3.8);
+              float dprScale = min(uRes.x, uRes.y) / 760.0;
+              float ptSize = aSize * depthScale * max(0.75, dprScale) * (1.0 + uDispersion * 0.42 + uAudio * 0.22);
+
+              gl_PointSize = clamp(ptSize, 1.0, 82.0);
+              vColor = aColor * (0.92 + uDispersion * 0.45 + uAudio * 0.25);
+              float nearFade = smoothstep(0.35, 1.2, zDepth);
+              float farFade = 1.0 - smoothstep(7.5, 12.0, zDepth);
+              vAlpha = twinkle * nearFade * farFade * (aKind > 1.5 ? 0.14 : (aKind > 0.5 ? 0.96 : 0.82));
+              vKind = aKind;
+            }
+          `;
+
+          const fsSrc = `
+            precision mediump float;
+            varying vec3 vColor;
+            varying float vAlpha;
+            varying float vKind;
+
+            void main() {
+              vec2 uv = gl_PointCoord - vec2(0.5);
+              float d = length(uv) * 2.0;
+              if (d > 1.0) discard;
+
+              float glow = 0.0;
+              if (vKind > 1.5) {
+                // 柔和体积感银河星云气团
+                glow = pow(1.0 - d, 2.6);
+              } else if (vKind > 0.5) {
+                // 亮恒星：灼热白心 + 柔和光晕 + 十字星芒
+                float core = exp(-d * d * 18.0);
+                float halo = pow(1.0 - d, 3.0) * 0.55;
+                float spikeX = exp(-abs(uv.y) * 28.0) * exp(-abs(uv.x) * 4.5) * 0.65;
+                float spikeY = exp(-abs(uv.x) * 28.0) * exp(-abs(uv.y) * 4.5) * 0.65;
+                glow = core + halo + spikeX + spikeY;
+              } else {
+                // 致密银河微尘恒星粒子
+                float core = exp(-d * d * 10.5);
+                float halo = pow(1.0 - d, 2.4) * 0.42;
+                glow = core + halo;
+              }
+
+              vec3 col = mix(vColor, vec3(1.0, 0.98, 0.99), clamp(glow * 0.52, 0.0, 0.72));
+              gl_FragColor = vec4(col, clamp(glow * vAlpha, 0.0, 1.0));
+            }
+          `;
+
+          function compile(type, src) {
+            const sh = gl.createShader(type);
+            gl.shaderSource(sh, src);
+            gl.compileShader(sh);
+            if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+              console.warn('WebGL shader error:', gl.getShaderInfoLog(sh));
+              return null;
+            }
+            return sh;
+          }
+
+          const vs = compile(gl.VERTEX_SHADER, vsSrc);
+          const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+          if (!vs || !fs) return false;
+
+          const prog = gl.createProgram();
+          gl.attachShader(prog, vs);
+          gl.attachShader(prog, fs);
+          gl.linkProgram(prog);
+          if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
+          glGalProg = prog;
+
+          // 构建 12,000 颗不规则 3D 银河星尘 + 恒星 + 星云气团顶点缓冲
+          const N = 12000;
+          glGalCount = N;
+          const stride = 8; // x,y,z, r,g,b, size, seed (kind encoded via separate array or 9 floats)
+          const bufData = new Float32Array(N * 9);
+
+          const coreCol = [1.0, 0.88, 0.76];
+          const armCols = [
+            [1.0, 0.48, 0.74],  // 玫瑰星云粉
+            [0.68, 0.42, 1.0],  // 魅紫星河
+            [0.36, 0.66, 1.0],  // 靛蓝新星
+            [0.42, 0.92, 0.96], // 猎户青辉
+            [1.0, 0.78, 0.52]   // 银心鎏金
+          ];
+
+          const tilt = 0.50;
+          const ct = Math.cos(tilt), st = Math.sin(tilt);
+
+          for (let i = 0; i < N; i++) {
+            let x, y, z, r, g, b, sz, kind = 0.0;
+            const seed = Math.random();
+
+            if (i < 2200) {
+              // 1) 炽热不规则银心核球（2200 颗鎏金暖白微星）
+              const rad = Math.pow(Math.random(), 1.85) * 1.45;
+              const ang = Math.random() * Math.PI * 2;
+              const elev = (Math.random() - 0.5) * 0.62 * (1.0 - rad / 2.2);
+              x = Math.cos(ang) * rad * (1.28 + Math.sin(ang * 2.0) * 0.16);
+              z = Math.sin(ang) * rad * 0.88;
+              y = elev;
+              const mixT = rad / 1.45;
+              r = coreCol[0] * (1 - mixT * 0.12) + 1.0 * mixT * 0.12;
+              g = coreCol[1] * (1 - mixT * 0.34) + 0.58 * mixT * 0.34;
+              b = coreCol[2] * (1 - mixT * 0.18) + 0.82 * mixT * 0.18;
+              sz = 2.2 + Math.random() * 4.4;
+              kind = Math.random() < 0.04 ? 1.0 : 0.0;
+            } else if (i < 9400) {
+              // 2) 4 条不规则扭曲对数旋臂 + 团块状星尘弥散带（7200 颗）
+              const arm = i % 4;
+              const t = Math.pow(Math.random(), 0.76);
+              const rad = 0.65 + t * 5.2;
+              const baseAng = (arm * Math.PI * 2) / 4;
+              const twist = rad * 1.24 + Math.sin(rad * 1.7 + arm * 1.3) * 0.44;
+              // 不规则星团聚散（高斯近似）
+              const gNoise = (Math.random() + Math.random() + Math.random() - 1.5) * (0.42 + t * 1.15);
+              const ang = baseAng + twist + gNoise;
+              const warpY = Math.sin(ang * 1.6 + rad * 0.55) * (0.24 + t * 0.48);
+              const thickY = (Math.random() + Math.random() - 1.0) * (0.26 + t * 1.05);
+              x = Math.cos(ang) * rad;
+              z = Math.sin(ang) * rad;
+              y = warpY + thickY;
+
+              const cA = armCols[arm % armCols.length];
+              const cB = armCols[(arm + 1) % armCols.length];
+              const blend = Math.min(1.0, t * 0.85 + Math.random() * 0.25);
+              r = cA[0] * (1 - blend) + cB[0] * blend;
+              g = cA[1] * (1 - blend) + cB[1] * blend;
+              b = cA[2] * (1 - blend) + cB[2] * blend;
+              const isSuper = Math.random() < 0.045;
+              kind = isSuper ? 1.0 : 0.0;
+              sz = isSuper ? (7.5 + Math.random() * 9.0) : (1.8 + Math.random() * 4.2);
+            } else if (i < 11550) {
+              // 3) 360° 全景深空星群与不规则星团（2150 颗，旋转任意角度都璀璨）
+              const u = Math.random() * 2 - 1;
+              const phi = Math.random() * Math.PI * 2;
+              const rad = 2.0 + Math.random() * 5.6;
+              const s = Math.sqrt(Math.max(0, 1 - u * u));
+              x = rad * s * Math.cos(phi) * (0.85 + Math.random() * 0.35);
+              y = rad * u * (0.8 + Math.random() * 0.4);
+              z = rad * s * Math.sin(phi) * (0.85 + Math.random() * 0.35);
+              const c = armCols[Math.floor(Math.random() * armCols.length)];
+              r = 0.65 + c[0] * 0.35;
+              g = 0.65 + c[1] * 0.35;
+              b = 0.72 + c[2] * 0.28;
+              const isSuper = Math.random() < 0.09;
+              kind = isSuper ? 1.0 : 0.0;
+              sz = isSuper ? (8.5 + Math.random() * 10.5) : (1.5 + Math.random() * 3.4);
+            } else {
+              // 4) 450 团柔和体积感 3D 银河星云云团（形成真实的彩色星河光带！）
+              const arm = i % 4;
+              const t = Math.random();
+              const rad = 0.4 + t * 4.4;
+              const ang = (arm * Math.PI * 2) / 4 + rad * 1.2 + (Math.random() - 0.5) * 0.7;
+              x = Math.cos(ang) * rad;
+              z = Math.sin(ang) * rad;
+              y = (Math.random() - 0.5) * 0.85 + Math.sin(ang * 1.5) * 0.3;
+              const c = armCols[i % armCols.length];
+              r = c[0]; g = c[1]; b = c[2];
+              kind = 2.0;
+              sz = 28.0 + Math.random() * 48.0;
+            }
+
+            // 整体倾斜 29° 斜跨深空
+            const ry = y * ct - z * st;
+            const rz = y * st + z * ct;
+
+            const off = i * 9;
+            bufData[off]     = x;
+            bufData[off + 1] = ry;
+            bufData[off + 2] = rz;
+            bufData[off + 3] = r;
+            bufData[off + 4] = g;
+            bufData[off + 5] = b;
+            bufData[off + 6] = sz;
+            bufData[off + 7] = seed;
+            bufData[off + 8] = kind;
+          }
+
+          const vbo = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+          gl.bufferData(gl.ARRAY_BUFFER, bufData, gl.STATIC_DRAW);
+
+          const FSIZE = 4;
+          const STRIDE = 9 * FSIZE;
+          const bindAttr = (name, size, offset) => {
+            const loc = gl.getAttribLocation(prog, name);
+            if (loc >= 0) {
+              gl.enableVertexAttribArray(loc);
+              gl.vertexAttribPointer(loc, size, gl.FLOAT, false, STRIDE, offset * FSIZE);
+            }
+          };
+          bindAttr('aPos', 3, 0);
+          bindAttr('aColor', 3, 3);
+          bindAttr('aSize', 1, 6);
+          bindAttr('aSeed', 1, 7);
+          bindAttr('aKind', 1, 8);
+
+          glGalUniforms = {
+            uTime: gl.getUniformLocation(prog, 'uTime'),
+            uYaw: gl.getUniformLocation(prog, 'uYaw'),
+            uPitch: gl.getUniformLocation(prog, 'uPitch'),
+            uRoll: gl.getUniformLocation(prog, 'uRoll'),
+            uDispersion: gl.getUniformLocation(prog, 'uDispersion'),
+            uAudio: gl.getUniformLocation(prog, 'uAudio'),
+            uZoom: gl.getUniformLocation(prog, 'uZoom'),
+            uRes: gl.getUniformLocation(prog, 'uRes')
+          };
+
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+          webglGalaxyReady = true;
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function renderWebGLMilkyWayFrame(now, w, h, audioPulse, zoomVal) {
+        if (!webglGalaxyReady && !initWebGLMilkyWay()) return false;
+        const gl = glGal;
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+        const rw = Math.max(1, Math.round(w * dpr));
+        const rh = Math.max(1, Math.round(h * dpr));
+        if (webglGalaxyCanvas.width !== rw || webglGalaxyCanvas.height !== rh) {
+          webglGalaxyCanvas.width = rw;
+          webglGalaxyCanvas.height = rh;
+        }
+        gl.viewport(0, 0, rw, rh);
+        gl.clearColor(0.024, 0.024, 0.068, 1.0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+
+        gl.useProgram(glGalProg);
+        gl.uniform1f(glGalUniforms.uTime, now);
+        gl.uniform1f(glGalUniforms.uYaw, galaxyYaw);
+        gl.uniform1f(glGalUniforms.uPitch, galaxyPitch);
+        gl.uniform1f(glGalUniforms.uRoll, galaxyRoll);
+        gl.uniform1f(glGalUniforms.uDispersion, galaxyDispersionEnergy);
+        gl.uniform1f(glGalUniforms.uAudio, audioPulse);
+        gl.uniform1f(glGalUniforms.uZoom, zoomVal || 1.0);
+        gl.uniform2f(glGalUniforms.uRes, rw, rh);
+
+        gl.drawArrays(gl.POINTS, 0, glGalCount);
+        return true;
+      }
+
+
       function spawnModeRipple(colorStr) {
         modeRipples.push({ r: 16, maxR: Math.max(window.innerWidth, window.innerHeight) * 0.62, alpha: 0.82, color: colorStr || '#ff9eb5' });
       }
@@ -5344,8 +5680,14 @@
         const now = performance.now() * 0.001;
 
         ptCtx.globalCompositeOperation = 'source-over';
-        ptCtx.fillStyle = 'rgba(7, 8, 20, 0.26)';
-        ptCtx.fillRect(0, 0, w, h);
+        const hasWebGLGalaxy = webglGalaxyReady || initWebGLMilkyWay();
+        if (hasWebGLGalaxy) {
+          // 2D 画布保持透明，让底层 12,000 颗 WebGL GPU 银河粒子完整透出！
+          ptCtx.clearRect(0, 0, w, h);
+        } else {
+          ptCtx.fillStyle = 'rgba(7, 8, 20, 0.26)';
+          ptCtx.fillRect(0, 0, w, h);
+        }
 
         const beatPhase = (now * 1.15) % 1;
         const lub = Math.exp(-Math.pow((beatPhase - 0.14) / 0.055, 2)) * 0.085;
@@ -5392,6 +5734,9 @@
         const gCosZ = Math.cos(galaxyRoll), gSinZ = Math.sin(galaxyRoll);
         const galScale = Math.min(w, h) * 0.42;
 
+        const drewWebGL = hasWebGLGalaxy && renderWebGLMilkyWayFrame(now, w, h, audioPulse, handZoomScale);
+        // 若设备不支持 WebGL，则自动无缝降级到 2D 银河渲染
+        if (!drewWebGL) {
         // 1) 体积感 3D 银河星云气团（Additive 混合，随 360° 旋转产生磅礴星云流光）
         ptCtx.save();
         ptCtx.globalCompositeOperation = 'lighter';
@@ -5489,6 +5834,7 @@
           st.prevSy = sy;
         }
         ptCtx.restore();
+        }
 
         if (shootingStars.length < 2 && Math.random() < 0.008) {
           shootingStars.push({
@@ -5780,11 +6126,52 @@
 
       // 全部验证为 HTTP 200 的 hands.js（注：unpkg 无 hands.min.js，统一使用 hands.js）
       const MEDIAPIPE_CDN_LIST = [
+        'https://cdn.jsdmirror.com/npm/@mediapipe/hands@0.4.1675469240',
         'https://fastly.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240',
-        'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240',
         'https://gcore.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240',
+        'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240',
         'https://unpkg.com/@mediapipe/hands@0.4.1675469240'
       ];
+      const mediapipeBlobUrlMap = new Map();
+      const MEDIAPIPE_LITE_FILES = [
+        'hands_solution_packed_assets_loader.js',
+        'hands_solution_packed_assets.data',
+        'hands_solution_simd_wasm_bin.js',
+        'hands_solution_simd_wasm_bin.wasm',
+        'hand_landmark_lite.tflite'
+      ];
+
+      async function prefetchMediaPipeAssetsToRam(cdnBase) {
+        const cacheName = 'xx-gloria-media-v1';
+        let cache = null;
+        try { if ('caches' in window) cache = await caches.open(cacheName); } catch (e) {}
+
+        await Promise.all(MEDIAPIPE_LITE_FILES.map(async (file) => {
+          if (mediapipeBlobUrlMap.has(file)) return;
+          const cacheKey = `https://xx-gloria.local/mp-hands-lite/${file}`;
+          try {
+            let blob = null;
+            if (cache) {
+              const cached = await cache.match(cacheKey);
+              if (cached) blob = await cached.blob();
+            }
+            if (!blob) {
+              const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+              const timer = setTimeout(() => { if (ctrl) ctrl.abort(); }, 12000);
+              const res = await fetch(`${cdnBase}/${file}`, { mode: 'cors', signal: ctrl ? ctrl.signal : undefined });
+              clearTimeout(timer);
+              if (res.ok) {
+                const clone = res.clone();
+                blob = await res.blob();
+                if (cache) cache.put(cacheKey, clone).catch(() => {});
+              }
+            }
+            if (blob && blob.size > 0) {
+              mediapipeBlobUrlMap.set(file, URL.createObjectURL(blob));
+            }
+          } catch (e) {}
+        }));
+      }
 
       const HAND_CONNECTIONS_PAIRS = [
         [0, 1], [1, 2], [2, 3], [3, 4],
@@ -5872,7 +6259,7 @@
 
       function createHandsInstanceForCdn(cdnBase) {
         const inst = new window.Hands({
-          locateFile: (file) => `${cdnBase}/${file}`
+          locateFile: (file) => mediapipeBlobUrlMap.get(file) || `${cdnBase}/${file}`
         });
         // 统一使用 Lite 模型（体积小 3 倍、秒级初始化），配合宽高比修正 + PIP/DIP 关节角度 + 5 帧滑动窗口依然高度精准
         inst.setOptions({
@@ -6019,13 +6406,19 @@
             statusBadge.textContent = '⏳ 后台预热 AI 手势引擎...';
           }
           const cdnBase = await ensureMediaPipeHandsLoaded(statusBadge);
+          // 5 路并行预拉取 WASM + 轻量模型到 Cache Storage 与内存 Blob（二次打开 < 0.5 秒秒开！）
+          await prefetchMediaPipeAssetsToRam(cdnBase);
           if (!handsInstance && window.Hands) {
             handsInstance = createHandsInstanceForCdn(cdnBase);
-            // 安全预热：部分浏览器不支持显式 initialize() 时静默降级为首帧初始化
             try {
               if (typeof handsInstance.initialize === 'function') {
                 await handsInstance.initialize();
               }
+              // 用 16x16 空帧提前编译 WASM 推理图，彻底消除开启摄像头后的首帧卡顿
+              const warmCanvas = document.createElement('canvas');
+              warmCanvas.width = 16;
+              warmCanvas.height = 16;
+              await handsInstance.send({ image: warmCanvas }).catch(() => {});
             } catch (e) {}
           }
           mediapipeReadyWarm = true;
@@ -6852,7 +7245,7 @@
           const dx = e.clientX - planetLastPtr.x;
           const dy = e.clientY - planetLastPtr.y;
           if (Math.abs(dx) > 4 || Math.abs(dy) > 4) planetDragMoved = true;
-          planetAngleY += dx * 0.008;
+          planetAngleY += dx * 0.008; handSteerVelY = Math.max(-0.12, Math.min(0.12, dx * 0.0045)); handSteerVelX = Math.max(-0.12, Math.min(0.12, dy * 0.0045));
           planetVelY = dx * 0.0025;
           planetPitchX = Math.max(-0.55, Math.min(0.65, planetPitchX + dy * 0.006));
           planetLastPtr = { x: e.clientX, y: e.clientY };
