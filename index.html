@@ -1624,12 +1624,11 @@
       <div class="gesture-guide-grid">
         <div class="gesture-guide-item"><strong>✊ 握拳</strong><br>召唤 3D 爱心星球 + 声波语音</div>
         <div class="gesture-guide-item"><strong>🖐️ 张掌 / 推拉</strong><br>漫天星河 · 移动转视角 · 远近缩放</div>
-        <div class="gesture-guide-item"><strong>☝️ 食指</strong><br>365 days · 隔空挥动画星光</div>
+        <div class="gesture-guide-item"><strong>☝️ 食指</strong><br>365 days 浪漫星尘字</div>
         <div class="gesture-guide-item"><strong>✌️ 比耶</strong><br>you &amp; me 浪漫星尘字</div>
-        <div class="gesture-guide-item"><strong>👌 捏合</strong><br>抽取星河回忆特写照片</div>
-        <div class="gesture-guide-item"><strong>👋 左右挥手</strong><br>特写翻页 / 掀起星尘旋风</div>
-        <div class="gesture-guide-item"><strong>🤟 比 ILY</strong><br>I ♥ U Gloria 隐藏烟花彩蛋</div>
-        <div class="gesture-guide-item"><strong>🫶 双手比心</strong><br>流星雨 + 拆开一周年手写信</div>
+        <div class="gesture-guide-item"><strong>👌 捏合</strong><br>抽取 / 切换星河回忆特写</div>
+        <div class="gesture-guide-item"><strong>🤟 比 ILY</strong><br>I ♥ U Gloria + 满屏璀璨烟花秀</div>
+        <div class="gesture-guide-item" style="grid-column:span 2;"><strong>🫶 双手比心</strong><br>漫天心形烟花 + 极光流星雨 + 爱心光雨终极盛宴</div>
       </div>
     </div>
 
@@ -2869,39 +2868,85 @@
 
         // 渲染城市坐标爱心图钉
         projectedCityMarkers = [];
-        // 航线飞行小星星（沿 15 城时间轴发光巡航）
+        // 沿真实航线弧线精准飞行的小飞机（与上方航线共用完全一致的 3D 贝塞尔控制点）
         if (cityMemories.length >= 2) {
           const segCount = cityMemories.length - 1;
           const flyPos = isAutoplayRunning
-            ? Math.min(segCount - 0.001, Math.max(0, autoplayCityIdx - 1 + ((mapAnimTime * 0.6) % 1)))
-            : ((mapAnimTime * 0.32) % segCount);
-          const sIdx = Math.floor(flyPos);
+            ? Math.min(segCount - 0.001, Math.max(0, autoplayCityIdx + ((mapAnimTime * 0.55) % 1)))
+            : ((mapAnimTime * 0.36) % segCount);
+          const sIdx = Math.min(segCount - 1, Math.max(0, Math.floor(flyPos)));
           const tFrac = flyPos - sIdx;
-          const cA = cityMemories[sIdx], cB = cityMemories[Math.min(segCount, sIdx + 1)];
-          const pA = projectGeo3D(cA.lon, cA.lat, 8);
-          const pB = projectGeo3D(cB.lon, cB.lat, 8);
-          const midX = (pA.x + pB.x) * 0.5;
-          const midY = (pA.y + pB.y) * 0.5 - Math.min(48, Math.hypot(pB.x - pA.x, pB.y - pA.y) * 0.22);
+          const cA = cityMemories[sIdx], cB = cityMemories[sIdx + 1];
+          const pA = projectGeo3D(cA.lon, cA.lat, 0.45);
+          const pB = projectGeo3D(cB.lon, cB.lat, 0.45);
+          const pMid = projectGeo3D((cA.lon + cB.lon) * 0.5, (cA.lat + cB.lat) * 0.5 + 1.2, 3.2);
           const omt = 1 - tFrac;
-          const fx = omt * omt * pA.x + 2 * omt * tFrac * midX + tFrac * tFrac * pB.x;
-          const fy = omt * omt * pA.y + 2 * omt * tFrac * midY + tFrac * tFrac * pB.y;
+          const fx = omt * omt * pA.x + 2 * omt * tFrac * pMid.x + tFrac * tFrac * pB.x;
+          const fy = omt * omt * pA.y + 2 * omt * tFrac * pMid.y + tFrac * tFrac * pB.y;
+          // 精确切线方向，让机头始终对准航线前进方向
+          const dx = 2 * omt * (pMid.x - pA.x) + 2 * tFrac * (pB.x - pMid.x);
+          const dy = 2 * omt * (pMid.y - pA.y) + 2 * tFrac * (pB.y - pMid.y);
+          const heading = Math.atan2(dy, dx);
+
           mapCtx.save();
-          const fg = mapCtx.createRadialGradient(fx, fy, 1, fx, fy, 14);
-          fg.addColorStop(0, 'rgba(255,255,255,0.98)');
-          fg.addColorStop(0.4, 'rgba(255,126,149,0.75)');
-          fg.addColorStop(1, 'rgba(255,126,149,0)');
-          mapCtx.fillStyle = fg;
+          // 机尾淡淡发光航迹尾烟
+          const tPrev = Math.max(0, tFrac - 0.14);
+          const omtP = 1 - tPrev;
+          const pxPrev = omtP * omtP * pA.x + 2 * omtP * tPrev * pMid.x + tPrev * tPrev * pB.x;
+          const pyPrev = omtP * omtP * pA.y + 2 * omtP * tPrev * pMid.y + tPrev * tPrev * pB.y;
+          const trailGrad = mapCtx.createLinearGradient(fx, fy, pxPrev, pyPrev);
+          trailGrad.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+          trailGrad.addColorStop(0.45, 'rgba(255, 126, 149, 0.55)');
+          trailGrad.addColorStop(1, 'rgba(255, 126, 149, 0)');
+          mapCtx.strokeStyle = trailGrad;
+          mapCtx.lineWidth = 3;
+          mapCtx.lineCap = 'round';
           mapCtx.beginPath();
-          mapCtx.arc(fx, fy, 14, 0, Math.PI * 2);
+          mapCtx.moveTo(fx, fy);
+          mapCtx.lineTo(pxPrev, pyPrev);
+          mapCtx.stroke();
+
+          // 柔和光晕 + 精致矢量小飞机（朝 +X 方向绘制再旋转到 heading）
+          mapCtx.translate(fx, fy);
+          const halo = mapCtx.createRadialGradient(0, 0, 1, 0, 0, 15);
+          halo.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+          halo.addColorStop(0.45, 'rgba(255, 118, 148, 0.45)');
+          halo.addColorStop(1, 'rgba(255, 118, 148, 0)');
+          mapCtx.fillStyle = halo;
+          mapCtx.beginPath();
+          mapCtx.arc(0, 0, 15, 0, Math.PI * 2);
           mapCtx.fill();
-          mapCtx.font = '13px sans-serif';
-          mapCtx.textAlign = 'center';
-          mapCtx.textBaseline = 'middle';
-          mapCtx.fillText('✦', fx, fy);
+
+          mapCtx.rotate(heading);
+          mapCtx.shadowColor = 'rgba(242, 116, 136, 0.75)';
+          mapCtx.shadowBlur = 6;
+          mapCtx.fillStyle = '#ffffff';
+          mapCtx.strokeStyle = '#ff4d6d';
+          mapCtx.lineWidth = 1.2;
+          mapCtx.beginPath();
+          mapCtx.moveTo(9, 0);          // 机鼻
+          mapCtx.lineTo(2, -2.2);
+          mapCtx.lineTo(-2.5, -8.5);    // 左机翼
+          mapCtx.lineTo(-4.8, -8.5);
+          mapCtx.lineTo(-2.2, -2);
+          mapCtx.lineTo(-6.5, -1.6);
+          mapCtx.lineTo(-8.8, -4.5);    // 左尾翼
+          mapCtx.lineTo(-10, -4.5);
+          mapCtx.lineTo(-8.5, 0);
+          mapCtx.lineTo(-10, 4.5);      // 右尾翼
+          mapCtx.lineTo(-8.8, 4.5);
+          mapCtx.lineTo(-6.5, 1.6);
+          mapCtx.lineTo(-2.2, 2);
+          mapCtx.lineTo(-4.8, 8.5);     // 右机翼
+          mapCtx.lineTo(-2.5, 8.5);
+          mapCtx.lineTo(2, 2.2);
+          mapCtx.closePath();
+          mapCtx.fill();
+          mapCtx.stroke();
           mapCtx.restore();
         }
 
-        // 城市点亮迷你烟花
+        // 城市点亮迷你烟花（修正 zHeight=0.55，精准绽放在城市坐标上）
         for (let i = mapFireworks.length - 1; i >= 0; i--) {
           const fw = mapFireworks[i];
           fw.ox += fw.vx;
@@ -2910,7 +2955,7 @@
           fw.vy *= 0.94;
           fw.life -= 0.025;
           if (fw.life <= 0) { mapFireworks.splice(i, 1); continue; }
-          const baseP = projectGeo3D(fw.lon, fw.lat, 12);
+          const baseP = projectGeo3D(fw.lon, fw.lat, 0.55);
           mapCtx.save();
           mapCtx.globalAlpha = fw.life;
           mapCtx.fillStyle = fw.color;
@@ -3741,8 +3786,9 @@
       let heart3DTargets = [];
       let handZoomScale = 1.0;
       let targetHandZoomScale = 1.0;
-      const airDrawTrail = [];
+      const fwRockets = [];
       const cosmicFireworks = [];
+      const floatingHeartPetals = [];
 
       // Web Audio API 实时声波共振（BGM 与专属语音均驱动 3D 爱心真实律动）
       let sharedAudioCtx = null;
@@ -3781,41 +3827,200 @@
         } catch (e) { return 0; }
       }
 
-      function spawnCosmicFireworkBurst(x, y, count) {
-        const total = count || 36;
-        for (let i = 0; i < total; i++) {
-          const ang = (i / total) * Math.PI * 2 + Math.random() * 0.2;
-          const spd = 2.2 + Math.random() * 5.8;
-          cosmicFireworks.push({
-            x, y,
-            vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd,
-            life: 1.0,
-            decay: 0.014 + Math.random() * 0.015,
-            size: 7 + Math.random() * 9,
-            sprite: PALETTE_SPRITES[i % PALETTE_SPRITES.length]
-          });
+      const FW_COLOR_THEMES = [
+        ['#ff4d7d', '#ffd6a5', '#ffffff'],
+        ['#ff85a2', '#e0b3ff', '#fff0f5'],
+        ['#ffd166', '#ff9f1c', '#fffbe6'],
+        ['#a5b4fc', '#67e8f9', '#f0f9ff'],
+        ['#f472b6', '#c084fc', '#fde68a']
+      ];
+
+      function spawnCosmicFireworkBurst(x, y, style, themeIdx) {
+        const palette = FW_COLOR_THEMES[(typeof themeIdx === 'number' ? themeIdx : Math.floor(Math.random() * FW_COLOR_THEMES.length)) % FW_COLOR_THEMES.length];
+        if (style === 'heart') {
+          // 巨型心形烟花：按标准心形参数方程爆裂成带拖尾光束的发光大爱心
+          const pts = 76;
+          const scale = 0.28 + Math.random() * 0.14;
+          for (let i = 0; i < pts; i++) {
+            const t = (i / pts) * Math.PI * 2;
+            const hx = 16 * Math.pow(Math.sin(t), 3);
+            const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+            cosmicFireworks.push({
+              x, y, px: x, py: y,
+              vx: hx * scale + (Math.random() - 0.5) * 0.35,
+              vy: hy * scale + (Math.random() - 0.5) * 0.35,
+              life: 1.0,
+              decay: 0.011 + Math.random() * 0.008,
+              color: palette[i % palette.length],
+              width: 2.4 + Math.random() * 1.4,
+              twinkle: Math.random() < 0.55,
+              drag: 0.962,
+              gravity: 0.032
+            });
+          }
+          // 心形核心加一层星尘亮斑
+          for (let i = 0; i < 24; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 1.0 + Math.random() * 2.8;
+            cosmicFireworks.push({
+              x, y, px: x, py: y,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              life: 0.95,
+              decay: 0.018 + Math.random() * 0.012,
+              color: '#ffffff',
+              width: 1.8,
+              twinkle: true,
+              drag: 0.95,
+              gravity: 0.025
+            });
+          }
+        } else {
+          // 满屏绚烂菊花/双环礼花弹：外环高速长尾光束 + 内环撞色爆裂 + 末梢频闪
+          const outerCount = 72;
+          const innerCount = 30;
+          const basePower = 4.6 + Math.random() * 3.4;
+          for (let i = 0; i < outerCount; i++) {
+            const ang = (i / outerCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.08;
+            const spd = basePower * (0.65 + Math.random() * 0.45);
+            cosmicFireworks.push({
+              x, y, px: x, py: y,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              life: 1.0,
+              decay: 0.010 + Math.random() * 0.009,
+              color: palette[i % 2],
+              width: 2.2 + Math.random() * 1.5,
+              twinkle: Math.random() < 0.6,
+              drag: 0.965,
+              gravity: 0.055
+            });
+          }
+          for (let i = 0; i < innerCount; i++) {
+            const ang = (i / innerCount) * Math.PI * 2 + Math.random() * 0.15;
+            const spd = basePower * (0.28 + Math.random() * 0.25);
+            cosmicFireworks.push({
+              x, y, px: x, py: y,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              life: 1.0,
+              decay: 0.014 + Math.random() * 0.01,
+              color: palette[2],
+              width: 2.0,
+              twinkle: true,
+              drag: 0.955,
+              gravity: 0.042
+            });
+          }
         }
-        if (cosmicFireworks.length > 260) cosmicFireworks.splice(0, cosmicFireworks.length - 260);
+        if (cosmicFireworks.length > 1400) cosmicFireworks.splice(0, cosmicFireworks.length - 1400);
       }
 
-      function triggerMeteorShowerCelebration() {
+      function launchRealFirework(tx, ty, style, themeIdx) {
         const w = window.innerWidth, h = window.innerHeight;
-        for (let i = 0; i < 10; i++) {
+        const startX = tx + (Math.random() - 0.5) * Math.min(140, w * 0.18);
+        const startY = h + 12;
+        const frames = 22 + Math.floor(Math.random() * 10);
+        const palette = FW_COLOR_THEMES[(typeof themeIdx === 'number' ? themeIdx : Math.floor(Math.random() * FW_COLOR_THEMES.length)) % FW_COLOR_THEMES.length];
+        fwRockets.push({
+          x: startX, y: startY, px: startX, py: startY,
+          vx: (tx - startX) / frames,
+          vy: (ty - startY) / frames,
+          framesLeft: frames,
+          tx, ty,
+          style: style || 'burst',
+          themeIdx: typeof themeIdx === 'number' ? themeIdx : Math.floor(Math.random() * FW_COLOR_THEMES.length),
+          color: palette[0]
+        });
+      }
+
+      // 🤟 比 ILY：连续 4 秒 14 发满屏绚烂烟花齐放秀
+      function triggerFullScreenIlyFireworks() {
+        const w = window.innerWidth, h = window.innerHeight;
+        const spots = [
+          [0.50, 0.28, 'burst', 0],
+          [0.20, 0.32, 'burst', 2],
+          [0.80, 0.30, 'burst', 3],
+          [0.35, 0.22, 'heart', 0],
+          [0.65, 0.24, 'burst', 4],
+          [0.14, 0.48, 'burst', 1],
+          [0.86, 0.46, 'burst', 2],
+          [0.50, 0.38, 'heart', 1],
+          [0.26, 0.26, 'burst', 3],
+          [0.74, 0.26, 'burst', 0],
+          [0.42, 0.50, 'burst', 4],
+          [0.58, 0.48, 'burst', 2],
+          [0.22, 0.36, 'heart', 0],
+          [0.78, 0.36, 'heart', 1]
+        ];
+        spots.forEach(([rx, ry, st, th], idx) => {
           setTimeout(() => {
+            if (currentView !== 'particles') return;
+            launchRealFirework(w * rx, h * ry, st, th);
+          }, idx * 240);
+        });
+        spawnModeRipple('#ffd166');
+      }
+
+      // 🫶 双手比心：极致绚丽满屏心形烟花 + 24 颗流星雨 + 漫天发光爱心光雨（绝不弹出手写信）
+      function triggerTwoHandHeartSpectacle() {
+        const w = window.innerWidth, h = window.innerHeight;
+        // 1) 三层递增极光冲击波
+        spawnModeRipple('#ff4d7d');
+        setTimeout(() => spawnModeRipple('#ffd6a5'), 220);
+        setTimeout(() => spawnModeRipple('#e0b3ff'), 460);
+
+        // 2) 24 颗彩色浪漫流星雨斜掠全屏
+        for (let i = 0; i < 24; i++) {
+          setTimeout(() => {
+            if (currentView !== 'particles') return;
             shootingStars.push({
-              x: Math.random() * w * 0.75,
-              y: Math.random() * h * 0.35,
-              vx: 7 + Math.random() * 6,
-              vy: 2.8 + Math.random() * 3,
-              len: 75 + Math.random() * 80,
+              x: Math.random() * w * 0.85,
+              y: Math.random() * h * 0.45,
+              vx: 7 + Math.random() * 7,
+              vy: 2.6 + Math.random() * 3.4,
+              len: 85 + Math.random() * 95,
               life: 1.0
             });
-          }, i * 160);
+          }, i * 115);
         }
-        spawnCosmicFireworkBurst(w * 0.35, h * 0.35, 34);
-        spawnCosmicFireworkBurst(w * 0.65, h * 0.38, 34);
-        spawnModeRipple('#ffd6a5');
+
+        // 3) 8 发错落巨型心形烟花 + 礼花满屏齐放
+        const heartSpots = [
+          [0.50, 0.34, 'heart', 0],
+          [0.24, 0.32, 'heart', 1],
+          [0.76, 0.32, 'heart', 2],
+          [0.36, 0.22, 'burst', 4],
+          [0.64, 0.22, 'burst', 3],
+          [0.18, 0.50, 'heart', 0],
+          [0.82, 0.50, 'heart', 1],
+          [0.50, 0.26, 'heart', 4]
+        ];
+        heartSpots.forEach(([rx, ry, st, th], idx) => {
+          setTimeout(() => {
+            if (currentView !== 'particles') return;
+            launchRealFirework(w * rx, h * ry, st, th);
+          }, idx * 260);
+        });
+
+        // 4) 75 颗发光玫瑰金小爱心漫天飘落
+        const heartColors = ['#ff4d7d', '#ff85a2', '#ffd6a5', '#f9a8d4', '#e0b3ff', '#ffffff'];
+        for (let i = 0; i < 75; i++) {
+          floatingHeartPetals.push({
+            x: Math.random() * w,
+            y: -20 - Math.random() * h * 0.65,
+            vx: (Math.random() - 0.5) * 1.6,
+            vy: 1.4 + Math.random() * 2.4,
+            size: 7 + Math.random() * 11,
+            rot: (Math.random() - 0.5) * 0.8,
+            vRot: (Math.random() - 0.5) * 0.04,
+            swayPhase: Math.random() * Math.PI * 2,
+            life: 1.0,
+            decay: 0.0045 + Math.random() * 0.003,
+            color: heartColors[i % heartColors.length]
+          });
+        }
+        if (floatingHeartPetals.length > 160) floatingHeartPetals.splice(0, floatingHeartPetals.length - 160);
       }
 
       const spriteMap = {};
@@ -4197,9 +4402,7 @@
           if (layer) layer.style.display = 'none';
           closePhotoCloseupOverlay(true);
           stopVoiceGiftPlayback();
-          spawnCosmicFireworkBurst(window.innerWidth * 0.5, window.innerHeight * 0.42, 48);
-          setTimeout(() => spawnCosmicFireworkBurst(window.innerWidth * 0.3, window.innerHeight * 0.36, 30), 260);
-          setTimeout(() => spawnCosmicFireworkBurst(window.innerWidth * 0.7, window.innerHeight * 0.36, 30), 480);
+          triggerFullScreenIlyFireworks();
         }
 
         const rippleColors = { fist: '#ff7e95', open: '#a5b4fc', one: '#ffd6a5', peace: '#e0b3ff' };
@@ -4419,39 +4622,75 @@
           const sz = sp.size * (0.5 + sp.life * 0.7);
           ptCtx.drawImage(sp.sprite, sp.x - sz * 0.5, sp.y - sz * 0.5, sz, sz);
         }
-        // 食指隔空画星光轨迹
-        if (airDrawTrail.length > 1) {
-          for (let i = airDrawTrail.length - 1; i >= 0; i--) {
-            airDrawTrail[i].life -= 0.016;
-            if (airDrawTrail[i].life <= 0) airDrawTrail.splice(i, 1);
-          }
-          for (let i = 1; i < airDrawTrail.length; i++) {
-            const p0 = airDrawTrail[i - 1], p1 = airDrawTrail[i];
-            if (Math.hypot(p1.x - p0.x, p1.y - p0.y) > 120) continue;
-            ptCtx.globalAlpha = Math.max(0, p1.life * 0.85);
-            ptCtx.strokeStyle = '#ffe28a';
-            ptCtx.lineWidth = 2.5 + p1.life * 4.5;
-            ptCtx.lineCap = 'round';
-            ptCtx.beginPath();
-            ptCtx.moveTo(p0.x, p0.y);
-            ptCtx.lineTo(p1.x, p1.y);
-            ptCtx.stroke();
+        // 满屏真物理烟花：升空火箭尾焰
+        for (let i = fwRockets.length - 1; i >= 0; i--) {
+          const rk = fwRockets[i];
+          rk.px = rk.x;
+          rk.py = rk.y;
+          rk.x += rk.vx;
+          rk.y += rk.vy;
+          rk.framesLeft--;
+          ptCtx.globalAlpha = 0.95;
+          ptCtx.strokeStyle = rk.color;
+          ptCtx.lineWidth = 2.8;
+          ptCtx.lineCap = 'round';
+          ptCtx.beginPath();
+          ptCtx.moveTo(rk.px, rk.py);
+          ptCtx.lineTo(rk.x, rk.y);
+          ptCtx.stroke();
+          if (rk.framesLeft <= 0) {
+            spawnCosmicFireworkBurst(rk.x, rk.y, rk.style, rk.themeIdx);
+            fwRockets.splice(i, 1);
           }
         }
 
-        // 宇宙烟花粒子
+        // 满屏绚烂烟花拖尾光束 + 末梢星芒频闪
         for (let i = cosmicFireworks.length - 1; i >= 0; i--) {
           const fw = cosmicFireworks[i];
+          fw.px = fw.x;
+          fw.py = fw.y;
           fw.x += fw.vx;
           fw.y += fw.vy;
-          fw.vy += 0.045;
-          fw.vx *= 0.97;
-          fw.vy *= 0.97;
+          fw.vx *= fw.drag;
+          fw.vy = fw.vy * fw.drag + fw.gravity;
           fw.life -= fw.decay;
           if (fw.life <= 0) { cosmicFireworks.splice(i, 1); continue; }
-          ptCtx.globalAlpha = fw.life;
-          const sz = fw.size * (0.45 + fw.life * 0.75);
-          ptCtx.drawImage(fw.sprite, fw.x - sz * 0.5, fw.y - sz * 0.5, sz, sz);
+          const flicker = fw.twinkle && fw.life < 0.45 ? (Math.random() > 0.35 ? 1 : 0.2) : 1;
+          ptCtx.globalAlpha = Math.max(0, fw.life * flicker);
+          ptCtx.strokeStyle = fw.color;
+          ptCtx.lineWidth = Math.max(0.8, fw.width * fw.life);
+          ptCtx.lineCap = 'round';
+          ptCtx.beginPath();
+          ptCtx.moveTo(fw.px, fw.py);
+          ptCtx.lineTo(fw.x, fw.y);
+          ptCtx.stroke();
+        }
+
+        // 双手比心漫天发光爱心光雨
+        for (let i = floatingHeartPetals.length - 1; i >= 0; i--) {
+          const hp = floatingHeartPetals[i];
+          hp.x += hp.vx + Math.sin(now * 2.4 + hp.swayPhase) * 0.9;
+          hp.y += hp.vy;
+          hp.rot += hp.vRot;
+          hp.life -= hp.decay;
+          if (hp.life <= 0 || hp.y > h + 40) { floatingHeartPetals.splice(i, 1); continue; }
+          ptCtx.save();
+          ptCtx.globalAlpha = Math.min(1, hp.life * 1.25);
+          ptCtx.translate(hp.x, hp.y);
+          ptCtx.rotate(hp.rot);
+          const s = hp.size * 0.06;
+          ptCtx.fillStyle = hp.color;
+          ptCtx.beginPath();
+          ptCtx.moveTo(0, 3 * s);
+          ptCtx.bezierCurveTo(0, 0, -6 * s, -4 * s, -10 * s, -4 * s);
+          ptCtx.bezierCurveTo(-16 * s, -4 * s, -16 * s, 4 * s, -16 * s, 4 * s);
+          ptCtx.bezierCurveTo(-16 * s, 10 * s, -8 * s, 16 * s, 0, 21 * s);
+          ptCtx.bezierCurveTo(8 * s, 16 * s, 16 * s, 10 * s, 16 * s, 4 * s);
+          ptCtx.bezierCurveTo(16 * s, 4 * s, 16 * s, -4 * s, 10 * s, -4 * s);
+          ptCtx.bezierCurveTo(6 * s, -4 * s, 0, 0, 0, 3 * s);
+          ptCtx.closePath();
+          ptCtx.fill();
+          ptCtx.restore();
         }
 
         ptCtx.globalAlpha = 1;
@@ -4656,16 +4895,15 @@
             const nowMs = performance.now();
             const ar = vw / vh;
 
-            // 1) 🫶 双手比心终极彩蛋：流星雨 + 拆开一周年手写信
+            // 1) 🫶 双手比心终极盛宴：满屏心形烟花 + 24 颗流星雨 + 爱心光雨（不弹手写信）
             if (handsList.length >= 2 && isTwoHandHeartGesture(handsList, ar)) {
               if (camBox) camBox.classList.add('gesture-locked');
-              readout.textContent = '🫶 双手比心 · 终极彩蛋！';
+              readout.textContent = '🫶 双手比心 · 满屏心形烟花盛宴！';
               hideGestureGuideOverlay();
-              if (nowMs - lastTwoHandHeartTs > 6000) {
+              if (nowMs - lastTwoHandHeartTs > 4200) {
                 lastTwoHandHeartTs = nowMs;
-                triggerMeteorShowerCelebration();
-                showToast('🫶 双手比心解锁终极彩蛋：流星雨 & 一周年手写信 ✨');
-                setTimeout(() => openHandwrittenLetterModal(), 900);
+                triggerTwoHandHeartSpectacle();
+                showToast('🫶 双手比心 · 满屏心形烟花与流星雨已为你绽放 ✨');
               }
               return;
             }
@@ -4673,30 +4911,7 @@
             const lm = handsList[0];
             const palmCenter = lm[9];
 
-            // 2) 👋 动态左右挥手检测（特写翻页 / 星尘旋风）
-            handSwipeHistory.push({ x: palmCenter.x, t: nowMs });
-            handSwipeHistory = handSwipeHistory.filter(p => nowMs - p.t <= 320);
-            if (handSwipeHistory.length >= 3 && nowMs - lastSwipeTriggerTs > 850) {
-              const first = handSwipeHistory[0];
-              const dx = palmCenter.x - first.x; // 镜像画面：dx < 0 对应现实向右挥
-              if (Math.abs(dx) > 0.24) {
-                lastSwipeTriggerTs = nowMs;
-                handSwipeHistory = [];
-                hideGestureGuideOverlay();
-                if (isCloseupOpen) {
-                  const step = dx < 0 ? 1 : -1;
-                  openPhotoCloseupOverlay(closeupMemoryIndex + step);
-                  readout.textContent = step > 0 ? '👋 右挥 · 下一张回忆' : '👋 左挥 · 上一张回忆';
-                  showToast(step > 0 ? '👋 隔空挥手：切换下一张回忆 ✨' : '👋 隔空挥手：回到上一张回忆 ✨');
-                } else {
-                  handSteerVelY = (dx < 0 ? 1 : -1) * 0.14;
-                  spawnCosmicFireworkBurst(window.innerWidth * 0.5, window.innerHeight * 0.5, 26);
-                  readout.textContent = '👋 星尘旋风！';
-                }
-              }
-            }
-
-            // 3) 隔空驭星：手掌水平/垂直引导视角 + 掌心远近推拉缩放 3D 镜头
+            // 2) 隔空驭星：手掌水平/垂直引导视角 + 掌心远近推拉缩放 3D 镜头
             if (universeMode === 'fist' || universeMode === 'open') {
               const dxFromCenter = (0.5 - palmCenter.x);
               const dyFromCenter = (palmCenter.y - 0.5);
@@ -4719,15 +4934,6 @@
               isInterruptingVoice ? 7 : 5
             );
 
-            // 4) ☝️ 食指隔空画星光（在 365 days 模式下追踪食指指尖拖出星尘光轨）
-            if (stableGesture === 'one' || (universeMode === 'one' && rawGesture === 'one')) {
-              const sx = (1 - lm[8].x) * window.innerWidth;
-              const sy = lm[8].y * window.innerHeight;
-              airDrawTrail.push({ x: sx, y: sy, life: 1.0 });
-              if (airDrawTrail.length > 65) airDrawTrail.shift();
-              if (Math.random() < 0.5) spawnTouchSparks(sx, sy, 1);
-            }
-
             if (!stableGesture) {
               if (camBox) camBox.classList.remove('gesture-locked');
               readout.textContent = '✨ 已捕捉手掌 · 移动转视角 / 远近缩放';
@@ -4742,7 +4948,7 @@
             lastGesture = stableGesture;
 
             if (stableGesture === 'one') {
-              readout.textContent = '☝️ 365 days · 隔空画星光';
+              readout.textContent = '☝️ 365 days';
               if (universeMode !== 'one') setUniverse3DMode('one', false);
             } else if (stableGesture === 'peace') {
               readout.textContent = '✌️ you & me';
@@ -4762,7 +4968,6 @@
             }
           } else {
             gestureHistory = [];
-            handSwipeHistory = [];
             handSteerPitchX = null;
             targetHandZoomScale = 1.0;
             lastGesture = pendingGesture = null;
@@ -4882,8 +5087,7 @@
         return indexTipDist < 0.72 && thumbTipDist < 0.75 && wristDist > 0.75 && h1[8].y < h1[4].y + 0.08 && h2[8].y < h2[4].y + 0.08;
       }
 
-      let handSwipeHistory = [];
-      let lastSwipeTriggerTs = 0;
+
       let lastTwoHandHeartTs = 0;
       let gestureGuideAutoTimer = null;
       let gestureGuideShownOnce = false;
