@@ -1358,6 +1358,79 @@
       100% { opacity: 1;    transform: scale(1); }
     }
 
+  
+    /* Part 2 真实双拍心跳动画（咚-咚 律动 + 扩散光环） */
+    .cd-heart-badge {
+      position: absolute;
+      top: -36px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid var(--blush-border);
+      box-shadow: 0 8px 24px rgba(242, 116, 136, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      overflow: visible;
+    }
+    .cd-heart-badge::before,
+    .cd-heart-badge::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 2px solid rgba(242, 116, 136, 0.55);
+      pointer-events: none;
+      animation: cdHeartRipple 1.25s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+    .cd-heart-badge::after {
+      animation-delay: 0.28s;
+      border-color: rgba(255, 143, 163, 0.42);
+    }
+    .cd-heart-icon {
+      display: inline-block;
+      transform-origin: center center;
+      animation: cdHeartLubDub 1.25s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+      filter: drop-shadow(0 0 10px rgba(242, 116, 136, 0.45));
+    }
+    @keyframes cdHeartLubDub {
+      0%   { transform: scale(1); }
+      14%  { transform: scale(1.28); }
+      26%  { transform: scale(1.03); }
+      38%  { transform: scale(1.20); }
+      56%  { transform: scale(1); }
+      100% { transform: scale(1); }
+    }
+    @keyframes cdHeartRipple {
+      0%   { transform: scale(0.95); opacity: 0.78; }
+      70%  { transform: scale(1.62); opacity: 0; }
+      100% { transform: scale(1.68); opacity: 0; }
+    }
+
+    /* 手写信读完后的优雅下一章引导 */
+    #letter-after-read-cta {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px dashed rgba(242, 116, 136, 0.32);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #letter-after-read-cta.revealed {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
   </style>
 
   <!-- 首屏兜底事件引擎：在 <head> 中立即初始化门禁校验与用户上传曲目自动播放触发 -->
@@ -1817,13 +1890,6 @@
           <button id="btn-celeb-replay" type="button" style="padding:6px 14px;border-radius:999px;background:#fdf2f5;color:var(--coral-deep);font-size:12px;font-weight:700;border:1px dashed var(--blush-border);">🎬 再看一遍巡游</button>
         </div>
       
-        <div style="margin-top:16px;display:flex;justify-content:center;">
-          <button id="btn-celeb-to-countdown" type="button" class="cinema-next-chapter-btn">
-            <span>⏳</span>
-            <span>11,053 km 已走过 · 前往 Part 2 时光胶囊</span>
-            <span>→</span>
-          </button>
-        </div>
 </div>
     </div>
 
@@ -1940,8 +2006,8 @@
       </div>
 
       <div class="dashed-pink-card" style="position:relative;padding:48px 24px 28px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;">
-        <div class="animate-float" style="position:absolute;top:-36px;left:50%;transform:translateX(-50%);width:72px;height:72px;border-radius:50%;background:#ffffff;border:2px solid var(--blush-border);box-shadow:0 8px 20px rgba(242,116,136,0.16);display:flex;align-items:center;justify-content:center;font-size:36px;">
-          <span>💗</span>
+        <div id="cd-beating-heart-badge" class="cd-heart-badge">
+          <span class="cd-heart-icon">💗</span>
         </div>
         <p style="font-size:15px;font-weight:700;color:var(--text-main);">我们已经在一起</p>
         <div style="margin:12px 0;font-size:44px;font-weight:800;color:var(--coral-deep);letter-spacing:-0.02em;">
@@ -2257,6 +2323,14 @@
 
       <div id="letter-read-view" style="padding:20px 24px;overflow-y:auto;flex:1;">
         <p id="letter-body-display" style="font-family:var(--font-hand);font-size:21px;color:#4a4052;line-height:34px;white-space:pre-wrap;"></p>
+        <div id="letter-after-read-cta">
+          <span style="font-size:12px;color:#9b92a6;letter-spacing:0.06em;">💌 读完这封信，继续我们的下一站</span>
+          <button id="btn-letter-to-countdown" type="button" class="cinema-next-chapter-btn">
+            <span>⏳</span>
+            <span>进入 Part 2：纪念日时光胶囊</span>
+            <span>→</span>
+          </button>
+        </div>
       </div>
 
       <div id="letter-edit-view" style="display:none;padding:16px 22px;flex:1;flex-direction:column;">
@@ -4284,6 +4358,16 @@
           span.textContent = line || ' ';
           container.appendChild(span);
         });
+      
+        const afterCta = $('letter-after-read-cta');
+        if (afterCta) {
+          afterCta.classList.remove('revealed');
+          const revealDelay = Math.min(3600, Math.max(900, lines.length * 140 + 450));
+          clearTimeout(window.__letterCtaTimer);
+          window.__letterCtaTimer = setTimeout(() => {
+            afterCta.classList.add('revealed');
+          }, revealDelay);
+        }
       }
 
       function revealLetterPaperFromEnvelope() {
@@ -4801,7 +4885,108 @@
       const modeRipples = [];
       const touchSparks = [];
       let handSteerVelY = 0;
+      let handSteerVelX = 0;
       let handSteerPitchX = null;
+      let prevPalmCenter = null;
+
+      // 360° 自由不规则银河视角状态（偏航/俯仰/翻滚三轴联动）
+      let galaxyYaw = 0.2;
+      let galaxyPitch = 0.36;
+      let galaxyRoll = -0.28;
+      let galaxyVelYaw = 0.0018;
+      let galaxyVelPitch = 0.0004;
+      let galaxyVelRoll = 0.0002;
+      let galaxyDispersionEnergy = 0;
+
+      // 生成 720 颗真实不规则 3D 银河星尘粒子（3 条扭曲旋臂 + 弥散星云尘埃带 + 远景深空星群）
+      const MILKY_WAY_STARS = [];
+      (function buildIrregularMilkyWay() {
+        const palettes = [
+          [255, 246, 232], // 恒星暖白
+          [255, 198, 224], // 玫瑰星云粉
+          [194, 152, 255], // 紫罗兰星河
+          [138, 196, 255], // 冰蓝新星
+          [255, 214, 150], // 银心鎏金
+          [165, 235, 255]  // 猎户座青白
+        ];
+        const total = 720;
+        for (let i = 0; i < total; i++) {
+          const isArm = i < 520;
+          let x, y, z;
+          if (isArm) {
+            // 3 条不规则对数旋臂 + 团块状星云弥散
+            const armIdx = i % 3;
+            const t = Math.pow(Math.random(), 0.72);
+            const r = 0.65 + t * 4.4;
+            const armBaseAngle = (armIdx * Math.PI * 2) / 3;
+            const spiralTwist = r * 1.18 + Math.sin(r * 1.9 + armIdx) * 0.42;
+            const clumpScatter = (Math.random() - 0.5) * (0.48 + t * 1.35);
+            const angle = armBaseAngle + spiralTwist + clumpScatter;
+            // 不规则银河翘曲盘（warp）+ 厚度弥散
+            const warpY = Math.sin(angle * 1.7 + r * 0.6) * (0.28 + t * 0.45);
+            const thickness = (Math.random() - 0.5) * (0.35 + t * 1.15);
+            x = Math.cos(angle) * r;
+            z = Math.sin(angle) * r;
+            y = warpY + thickness;
+          } else {
+            // 200 颗不规则 360° 深空球晕恒星与尘埃团
+            const u = Math.random() * 2 - 1;
+            const phi = Math.random() * Math.PI * 2;
+            const r = 1.6 + Math.random() * 4.2;
+            const s = Math.sqrt(Math.max(0, 1 - u * u));
+            x = r * s * Math.cos(phi) * (0.85 + Math.random() * 0.45);
+            y = r * u * (0.75 + Math.random() * 0.55);
+            z = r * s * Math.sin(phi) * (0.85 + Math.random() * 0.45);
+          }
+          // 整体倾斜 28° 让银河带斜跨天际
+          const tilt = 0.48;
+          const ry = y * Math.cos(tilt) - z * Math.sin(tilt);
+          const rz = y * Math.sin(tilt) + z * Math.cos(tilt);
+          const col = palettes[Math.floor(Math.random() * palettes.length)];
+          const isBrightStar = Math.random() < 0.085;
+          MILKY_WAY_STARS.push({
+            x, y: ry, z: rz,
+            r: isBrightStar ? (1.7 + Math.random() * 1.6) : (0.55 + Math.random() * 1.35),
+            bright: isBrightStar,
+            col,
+            phase: Math.random() * Math.PI * 2,
+            twinkle: 1.2 + Math.random() * 2.8,
+            driftSeed: Math.random() * 100,
+            prevSx: null,
+            prevSy: null
+          });
+        }
+      })();
+
+      // 24 团体积感 3D 银河星云气团（旋转时在立体空间中翻涌弥散）
+      const MILKY_WAY_CLOUDS = [];
+      (function buildMilkyWayClouds() {
+        const cloudColors = [
+          [242, 92, 152],  // 瑰红星云
+          [132, 74, 245],  // 魅紫星河
+          [66, 138, 255],  // 靛蓝星尘
+          [255, 168, 122], // 银心琥珀
+          [94, 212, 242]   // 星云青辉
+        ];
+        for (let i = 0; i < 24; i++) {
+          const arm = i % 3;
+          const r = 0.8 + (i / 24) * 3.8 + (Math.random() - 0.5) * 0.5;
+          const ang = (arm * Math.PI * 2) / 3 + r * 1.15 + (Math.random() - 0.5) * 0.55;
+          const x = Math.cos(ang) * r;
+          const z = Math.sin(ang) * r;
+          const y = (Math.random() - 0.5) * 0.95 + Math.sin(ang * 1.5) * 0.32;
+          const tilt = 0.48;
+          MILKY_WAY_CLOUDS.push({
+            x,
+            y: y * Math.cos(tilt) - z * Math.sin(tilt),
+            z: y * Math.sin(tilt) + z * Math.cos(tilt),
+            radius: 110 + Math.random() * 165,
+            col: cloudColors[i % cloudColors.length],
+            alpha: 0.055 + Math.random() * 0.065,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      })();
 
       function spawnModeRipple(colorStr) {
         modeRipples.push({ r: 16, maxR: Math.max(window.innerWidth, window.innerHeight) * 0.62, alpha: 0.82, color: colorStr || '#ff9eb5' });
@@ -5192,14 +5377,118 @@
         ptCtx.fillStyle = nebGrad;
         ptCtx.fillRect(0, 0, w, h);
 
-        for (let i = 0; i < bgDeepStars.length; i++) {
-          const st = bgDeepStars[i];
-          const a = 0.22 + 0.55 * (0.5 + 0.5 * Math.sin(now * st.speed + st.phase));
-          ptCtx.fillStyle = `rgba(255, 244, 250, ${a.toFixed(2)})`;
+        // 360° 不规则银河三轴惯性旋转 + 速度驱动星河弥散能量
+        const activeRotSpeed = Math.hypot(handSteerVelY + planetVelY, handSteerVelX);
+        const targetDisp = Math.min(1.0, activeRotSpeed * 18.0);
+        galaxyDispersionEnergy += (targetDisp - galaxyDispersionEnergy) * 0.10;
+
+        galaxyYaw += (0.0014 + handSteerVelY * 1.45 + planetVelY * 0.85);
+        galaxyPitch += (0.00035 + handSteerVelX * 1.35);
+        galaxyRoll += (0.00022 + (handSteerVelY * 0.38 - handSteerVelX * 0.28));
+        handSteerVelX *= 0.92;
+
+        const gCosY = Math.cos(galaxyYaw), gSinY = Math.sin(galaxyYaw);
+        const gCosX = Math.cos(galaxyPitch), gSinX = Math.sin(galaxyPitch);
+        const gCosZ = Math.cos(galaxyRoll), gSinZ = Math.sin(galaxyRoll);
+        const galScale = Math.min(w, h) * 0.42;
+
+        // 1) 体积感 3D 银河星云气团（Additive 混合，随 360° 旋转产生磅礴星云流光）
+        ptCtx.save();
+        ptCtx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < MILKY_WAY_CLOUDS.length; i++) {
+          const cl = MILKY_WAY_CLOUDS[i];
+          // 旋转时星云轻微向外弥散呼吸
+          const dispBoost = 1.0 + galaxyDispersionEnergy * (0.24 + 0.12 * Math.sin(now * 2.2 + cl.phase));
+          let x = cl.x * dispBoost, y = cl.y * dispBoost, z = cl.z * dispBoost;
+          // Y -> X -> Z 三轴 360° 自由旋转
+          const x1 = x * gCosY - z * gSinY, z1 = x * gSinY + z * gCosY;
+          const y2 = y * gCosX - z1 * gSinX, z2 = y * gSinX + z1 * gCosX;
+          const x3 = x1 * gCosZ - y2 * gSinZ, y3 = x1 * gSinZ + y2 * gCosZ;
+
+          const depth = z2 + 6.2;
+          if (depth < 0.8) continue;
+          const persp = 4.6 / depth;
+          const sx = cx + x3 * galScale * persp;
+          const sy = cy + y3 * galScale * persp;
+          const rad = cl.radius * persp * (1.0 + galaxyDispersionEnergy * 0.35 + audioPulse * 0.3);
+          if (sx + rad < 0 || sx - rad > w || sy + rad < 0 || sy - rad > h) continue;
+
+          const a = Math.min(0.24, cl.alpha * (0.85 + 0.3 * Math.sin(now * 0.9 + cl.phase)) * (1.0 + galaxyDispersionEnergy * 0.85));
+          const cg = ptCtx.createRadialGradient(sx, sy, 0, sx, sy, rad);
+          cg.addColorStop(0, `rgba(${cl.col[0]}, ${cl.col[1]}, ${cl.col[2]}, ${a.toFixed(3)})`);
+          cg.addColorStop(0.52, `rgba(${cl.col[0]}, ${cl.col[1]}, ${cl.col[2]}, ${(a * 0.36).toFixed(3)})`);
+          cg.addColorStop(1, 'rgba(7, 8, 20, 0)');
+          ptCtx.fillStyle = cg;
           ptCtx.beginPath();
-          ptCtx.arc(st.nx * w, st.ny * h, st.r, 0, Math.PI * 2);
+          ptCtx.arc(sx, sy, rad, 0, Math.PI * 2);
           ptCtx.fill();
         }
+
+        // 2) 720 颗不规则 3D 银河星尘粒子（旋转加速时自动拉出星河弥散流光拖尾！）
+        for (let i = 0; i < MILKY_WAY_STARS.length; i++) {
+          const st = MILKY_WAY_STARS[i];
+          const swirlDisp = 1.0 + galaxyDispersionEnergy * (0.18 + 0.16 * Math.sin(st.driftSeed + now * 2.5));
+          const x0 = st.x * swirlDisp;
+          const y0 = st.y * swirlDisp + Math.sin(now * 0.7 + st.driftSeed) * 0.04 * (1 + galaxyDispersionEnergy * 2.4);
+          const z0 = st.z * swirlDisp;
+
+          const x1 = x0 * gCosY - z0 * gSinY, z1 = x0 * gSinY + z0 * gCosY;
+          const y2 = y0 * gCosX - z1 * gSinX, z2 = y0 * gSinX + z1 * gCosX;
+          const x3 = x1 * gCosZ - y2 * gSinZ, y3 = x1 * gSinZ + y2 * gCosZ;
+
+          const depth = z2 + 6.0;
+          if (depth < 0.7) {
+            st.prevSx = null;
+            continue;
+          }
+          const persp = 4.6 / depth;
+          const sx = cx + x3 * galScale * persp;
+          const sy = cy + y3 * galScale * persp;
+
+          if (sx < -40 || sx > w + 40 || sy < -40 || sy > h + 40) {
+            st.prevSx = null;
+            continue;
+          }
+
+          const twinkle = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(now * st.twinkle + st.phase));
+          const depthFade = Math.min(1.0, Math.max(0.18, persp * 0.92));
+          const alpha = Math.min(1.0, twinkle * depthFade * (0.85 + galaxyDispersionEnergy * 0.45));
+          const pr = Math.max(0.5, st.r * persp * (0.85 + galaxyDispersionEnergy * 0.25));
+
+          // 旋转时的星河弥散拖尾（高速转动时呈现壮观的星轨流光！）
+          if (st.prevSx !== null && galaxyDispersionEnergy > 0.06) {
+            const dx = sx - st.prevSx, dy = sy - st.prevSy;
+            const distSq = dx * dx + dy * dy;
+            if (distSq > 2.2 && distSq < 4200) {
+              ptCtx.strokeStyle = `rgba(${st.col[0]}, ${st.col[1]}, ${st.col[2]}, ${(alpha * Math.min(0.82, galaxyDispersionEnergy * 1.15)).toFixed(3)})`;
+              ptCtx.lineWidth = Math.max(0.7, pr * 0.85);
+              ptCtx.beginPath();
+              ptCtx.moveTo(st.prevSx, st.prevSy);
+              ptCtx.lineTo(sx, sy);
+              ptCtx.stroke();
+            }
+          }
+
+          ptCtx.fillStyle = `rgba(${st.col[0]}, ${st.col[1]}, ${st.col[2]}, ${alpha.toFixed(3)})`;
+          ptCtx.beginPath();
+          ptCtx.arc(sx, sy, pr, 0, Math.PI * 2);
+          ptCtx.fill();
+
+          // 亮星十字星芒
+          if (st.bright && persp > 0.72) {
+            const rayLen = pr * (3.2 + galaxyDispersionEnergy * 2.2);
+            ptCtx.strokeStyle = `rgba(${st.col[0]}, ${st.col[1]}, ${st.col[2]}, ${(alpha * 0.45).toFixed(3)})`;
+            ptCtx.lineWidth = 0.7;
+            ptCtx.beginPath();
+            ptCtx.moveTo(sx - rayLen, sy); ptCtx.lineTo(sx + rayLen, sy);
+            ptCtx.moveTo(sx, sy - rayLen); ptCtx.lineTo(sx, sy + rayLen);
+            ptCtx.stroke();
+          }
+
+          st.prevSx = sx;
+          st.prevSy = sy;
+        }
+        ptCtx.restore();
 
         if (shootingStars.length < 2 && Math.random() < 0.008) {
           shootingStars.push({
@@ -5646,13 +5935,25 @@
             if (universeMode === 'fist' || universeMode === 'open') {
               const dxFromCenter = (0.5 - palmCenter.x);
               const dyFromCenter = (palmCenter.y - 0.5);
-              if (Math.abs(dxFromCenter) > 0.08) {
-                handSteerVelY = dxFromCenter * 0.045;
+              // 手掌瞬时移动速度 + 偏移量共同驱动 360° 自由不规则星河旋转
+              let palmVx = 0, palmVy = 0;
+              if (prevPalmCenter) {
+                palmVx = (prevPalmCenter.x - palmCenter.x);
+                palmVy = (palmCenter.y - prevPalmCenter.y);
               }
-              handSteerPitchX = Math.max(-0.55, Math.min(0.65, 0.14 + dyFromCenter * 0.85));
+              prevPalmCenter = { x: palmCenter.x, y: palmCenter.y };
+
+              const steerY = (Math.abs(dxFromCenter) > 0.06 ? dxFromCenter * 0.052 : 0) + palmVx * 0.42;
+              const steerX = (Math.abs(dyFromCenter) > 0.06 ? dyFromCenter * 0.046 : 0) + palmVy * 0.42;
+              handSteerVelY = Math.max(-0.14, Math.min(0.14, handSteerVelY * 0.55 + steerY * 0.75));
+              handSteerVelX = Math.max(-0.14, Math.min(0.14, handSteerVelX * 0.55 + steerX * 0.75));
+
+              // 3D 爱心同步跟随俯仰，银河本身支持无限 360° 全向旋转与星尘弥散
+              handSteerPitchX = Math.max(-0.95, Math.min(0.95, 0.12 + dyFromCenter * 1.45));
               const palmSpan = Math.hypot((lm[0].x - lm[9].x) * ar, lm[0].y - lm[9].y);
               targetHandZoomScale = Math.max(0.78, Math.min(1.42, 0.68 + palmSpan * 2.15));
             } else {
+              prevPalmCenter = null;
               handSteerPitchX = null;
               targetHandZoomScale = 1.0;
             }
@@ -5786,12 +6087,18 @@
 
         const extendedCount = [indexExt, middleExt, ringExt, pinkyExt].filter(Boolean).length;
 
+        // 优先判定握拳（四指全部收拢时绝对不能误判为捏手指！）
+        if (extendedCount === 0) return 'fist';
+
+        // 严格 OK 捏合判定：中指/无名指/小指至少张开 2 根，且食指尖确实向前伸出捏住大拇指
         const pinchRatio = dist2D(thumbTip, pt(8)) / palmRef;
         const otherFingersUp = [middleExt, ringExt, pinkyExt].filter(Boolean).length;
-        if ((pinchRatio < 0.44 && otherFingersUp >= 1) || (pinchRatio < 0.32 && !middleExt && !ringExt && !pinkyExt && dist2D(pt(8), wrist) > palmRef * 0.95)) {
+        const indexTipDistWrist = dist2D(pt(8), wrist);
+        const indexMcpDistWrist = dist2D(pt(5), wrist);
+        const indexReachingOut = indexTipDistWrist > indexMcpDistWrist * 1.15;
+        if (pinchRatio < 0.36 && otherFingersUp >= 2 && indexReachingOut) {
           return 'pinch';
         }
-        if (extendedCount === 0) return 'fist';
         if (indexExt && !middleExt && !ringExt && !pinkyExt) return 'one';
         if (indexExt && middleExt && !ringExt && !pinkyExt) return 'peace';
         // 🤟 ILY（我爱你：大拇指 + 食指 + 小指伸出，中指与无名指弯曲）
@@ -7062,10 +7369,10 @@
         if (btnCdToP3) {
           btnCdToP3.addEventListener('click', () => navigateTo('particles'));
         }
-        const btnCelebToCd = $('btn-celeb-to-countdown');
-        if (btnCelebToCd) {
-          btnCelebToCd.addEventListener('click', () => {
-            const modal = $('all-lit-celebration');
+        const btnLetterToCd = $('btn-letter-to-countdown');
+        if (btnLetterToCd) {
+          btnLetterToCd.addEventListener('click', () => {
+            const modal = $('handwritten-letter-modal');
             if (modal) modal.classList.remove('open');
             navigateTo('countdown');
           });
