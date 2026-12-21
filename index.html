@@ -976,6 +976,346 @@
         white-space: nowrap;
       }
     }
+  
+    /* =====================================================================
+       CINEMATIC SCENE BRIDGE, RACK FOCUS, CHAPTER RAIL, AMBIENT & TORCH
+       ===================================================================== */
+    :root {
+      --ambient-r: 242;
+      --ambient-g: 116;
+      --ambient-b: 136;
+    }
+
+    /* 全屏电影级星尘转场帷幕 */
+    #cinematic-scene-bridge {
+      position: fixed;
+      inset: 0;
+      z-index: 9990;
+      pointer-events: none;
+      opacity: 0;
+      overflow: hidden;
+      will-change: opacity;
+    }
+    #cinematic-scene-bridge .bridge-veil {
+      position: absolute;
+      inset: -10%;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+    #cinematic-scene-bridge .bridge-portal {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 140vmax;
+      height: 140vmax;
+      margin-left: -70vmax;
+      margin-top: -70vmax;
+      border-radius: 50%;
+      transform: scale(0.02);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    /* 樱花星尘横向光幕（Part 1 <-> Part 2） */
+    #cinematic-scene-bridge.mode-sakura-sweep {
+      opacity: 1;
+    }
+    #cinematic-scene-bridge.mode-sakura-sweep .bridge-veil {
+      background: linear-gradient(
+        105deg,
+        rgba(255, 245, 248, 0) 0%,
+        rgba(255, 224, 232, 0.94) 24%,
+        rgba(255, 246, 249, 0.98) 50%,
+        rgba(253, 199, 212, 0.94) 76%,
+        rgba(255, 245, 248, 0) 100%
+      );
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      animation: cinemaSakuraSweep 0.86s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+    }
+    @keyframes cinemaSakuraSweep {
+      0%   { opacity: 0; transform: translateX(-105%); }
+      18%  { opacity: 1; }
+      50%  { opacity: 1; transform: translateX(0%); }
+      82%  { opacity: 1; }
+      100% { opacity: 0; transform: translateX(105%); }
+    }
+
+    /* 浅色 -> 深空宇宙 暖粉星环传送门（进入 Part 3） */
+    #cinematic-scene-bridge.mode-portal-dark {
+      opacity: 1;
+    }
+    #cinematic-scene-bridge.mode-portal-dark .bridge-portal {
+      background: radial-gradient(
+        circle,
+        #07060d 0%,
+        #0e0a1a 56%,
+        rgba(242, 116, 136, 0.92) 72%,
+        rgba(255, 214, 224, 0.78) 82%,
+        rgba(255, 240, 245, 0) 100%
+      );
+      box-shadow: 0 0 80px rgba(242, 116, 136, 0.55);
+      animation: cinemaPortalExpand 0.96s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    /* 深空宇宙 -> 浅色柔和晨雾回放（离开 Part 3） */
+    #cinematic-scene-bridge.mode-portal-light {
+      opacity: 1;
+    }
+    #cinematic-scene-bridge.mode-portal-light .bridge-portal {
+      background: radial-gradient(
+        circle,
+        #fff5f7 0%,
+        #ffe4ec 58%,
+        rgba(242, 116, 136, 0.65) 74%,
+        rgba(12, 10, 22, 0) 100%
+      );
+      animation: cinemaPortalExpand 0.88s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes cinemaPortalExpand {
+      0%   { opacity: 0.95; transform: scale(0.02); }
+      48%  { opacity: 1;    transform: scale(1.18); }
+      72%  { opacity: 0.96; transform: scale(1.26); }
+      100% { opacity: 0;    transform: scale(1.42); }
+    }
+
+    /* 柔和晨雾淡入淡出（Hub <-> Part 1） */
+    #cinematic-scene-bridge.mode-mist-fade {
+      opacity: 1;
+    }
+    #cinematic-scene-bridge.mode-mist-fade .bridge-veil {
+      background: radial-gradient(circle at 50% 45%, rgba(255, 247, 250, 0.98) 0%, rgba(255, 228, 236, 0.94) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      animation: cinemaMistPulse 0.76s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    @keyframes cinemaMistPulse {
+      0%   { opacity: 0; }
+      42%  { opacity: 1; }
+      62%  { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    /* 全局极简章节星轨直连胶囊（Part 1 / Part 2 / Part 3 自由穿梭） */
+    #chapter-rail-nav {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(242, 116, 136, 0.25);
+      box-shadow: 0 8px 24px rgba(242, 116, 136, 0.14);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: background 0.45s ease, border-color 0.45s ease, box-shadow 0.45s ease, opacity 0.35s ease;
+    }
+    #chapter-rail-nav.hidden {
+      display: none !important;
+    }
+    #chapter-rail-nav.dark-theme {
+      background: rgba(18, 15, 32, 0.72);
+      border-color: rgba(255, 166, 184, 0.28);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.42);
+    }
+    #chapter-rail-nav .rail-pill {
+      border: none;
+      background: transparent;
+      color: #7c7288;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    #chapter-rail-nav.dark-theme .rail-pill {
+      color: rgba(235, 224, 245, 0.76);
+    }
+    #chapter-rail-nav .rail-pill:hover {
+      color: #e65c78;
+      background: rgba(242, 116, 136, 0.10);
+    }
+    #chapter-rail-nav.dark-theme .rail-pill:hover {
+      color: #ffd1dc;
+      background: rgba(255, 143, 163, 0.16);
+    }
+    #chapter-rail-nav .rail-pill.active {
+      background: linear-gradient(135deg, #f27488, #ff96a8);
+      color: #ffffff !important;
+      box-shadow: 0 4px 14px rgba(242, 116, 136, 0.36);
+    }
+    @media (max-width: 640px) {
+      #chapter-rail-nav {
+        top: 12px;
+        padding: 4px 5px;
+        gap: 2px;
+      }
+      #chapter-rail-nav .rail-pill {
+        font-size: 11px;
+        padding: 5px 9px;
+      }
+    }
+
+    /* Active Theory 灵感：电影级拉焦点（Rack Focus） */
+    .hub-grid .chapter-card,
+    .cd-grid .dashed-pink-card {
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 0.38s ease,
+                  opacity 0.38s ease,
+                  box-shadow 0.38s ease;
+    }
+    @media (hover: hover) {
+      .hub-grid:hover .chapter-card:not(:hover) {
+        transform: scale(0.968) translateY(2px);
+        filter: blur(1.2px);
+        opacity: 0.76;
+      }
+      .hub-grid .chapter-card:hover {
+        transform: translateY(-7px) scale(1.025);
+        box-shadow: 0 22px 46px rgba(242, 116, 136, 0.22);
+      }
+      .cd-grid:hover .dashed-pink-card:not(:hover) {
+        transform: scale(0.972) translateY(2px);
+        filter: blur(1.1px);
+        opacity: 0.78;
+      }
+      .cd-grid .dashed-pink-card:hover {
+        transform: translateY(-6px) scale(1.02);
+        box-shadow: 0 20px 42px rgba(242, 116, 136, 0.20);
+      }
+    }
+
+    /* Codrops 灵感：照片主色调反向驱动环境氛围光 */
+    #view-map::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 22% 24%, rgba(var(--ambient-r), var(--ambient-g), var(--ambient-b), 0.16) 0%, transparent 52%),
+        radial-gradient(circle at 80% 78%, rgba(var(--ambient-r), var(--ambient-g), var(--ambient-b), 0.13) 0%, transparent 56%);
+      transition: background 1.1s ease;
+    }
+    #photo-closeup-overlay {
+      background: radial-gradient(
+        circle at 50% 48%,
+        rgba(var(--ambient-r), var(--ambient-g), var(--ambient-b), 0.30) 0%,
+        rgba(10, 8, 20, 0.88) 65%
+      ) !important;
+      transition: background 0.9s ease;
+    }
+
+    /* Tubik x Awwwards 灵感：Part 2 手电筒探索隐藏星图暗纹 */
+    #cd-torch-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+      opacity: 0.92;
+      -webkit-mask-image: radial-gradient(circle 210px at var(--torch-x, 50%) var(--torch-y, 44%), rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.42) 52%, rgba(0, 0, 0, 0) 84%);
+      mask-image: radial-gradient(circle 210px at var(--torch-x, 50%) var(--torch-y, 44%), rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.42) 52%, rgba(0, 0, 0, 0) 84%);
+    }
+    #cd-torch-layer .torch-pattern {
+      position: absolute;
+      inset: -40px;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: center;
+      justify-content: center;
+      gap: 26px 38px;
+      transform: rotate(-8deg);
+      font-family: "Songti SC", "STSong", Georgia, serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: rgba(242, 116, 136, 0.34);
+      text-shadow: 0 0 14px rgba(255, 165, 184, 0.45);
+      user-select: none;
+    }
+    #view-countdown > *:not(#cd-torch-layer) {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Part 2 错峰入场动画 + 心跳波纹 + 下一章电影字幕按钮 */
+    @keyframes cdCardRiseIn {
+      0%   { opacity: 0; transform: translateY(28px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    #view-countdown.cd-animate-enter .cd-grid .dashed-pink-card {
+      animation: cdCardRiseIn 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #view-countdown.cd-animate-enter .cd-grid .dashed-pink-card:nth-child(2) {
+      animation-delay: 0.11s;
+    }
+    #view-countdown.cd-animate-enter .cd-grid .dashed-pink-card:nth-child(3) {
+      animation-delay: 0.22s;
+    }
+    #cd-heartbeat-panel {
+      margin-top: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      width: min(560px, 92vw);
+    }
+    #cd-heartbeat-canvas {
+      width: 100%;
+      height: 54px;
+      display: block;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.48);
+      border: 1px dashed rgba(242, 116, 136, 0.28);
+      box-shadow: inset 0 0 18px rgba(255, 180, 196, 0.15);
+    }
+    .cinema-next-chapter-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(242, 116, 136, 0.36);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(255, 234, 240, 0.94));
+      color: #d64b66;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(242, 116, 136, 0.18);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+    .cinema-next-chapter-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 14px 30px rgba(242, 116, 136, 0.28);
+      background: linear-gradient(135deg, #f27488, #ff96a8);
+      color: #ffffff;
+    }
+    #amap-precision-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      color: #c95971;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(242, 116, 136, 0.28);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
   </style>
 
   <!-- 首屏兜底事件引擎：在 <head> 中立即初始化门禁校验与用户上传曲目自动播放触发 -->
@@ -1052,6 +1392,19 @@
   </script>
 </head>
 <body class="pastel-bg">
+  <!-- 电影级星尘转场帷幕 -->
+  <div id="cinematic-scene-bridge" aria-hidden="true">
+    <div class="bridge-veil"></div>
+    <div class="bridge-portal"></div>
+  </div>
+
+  <!-- 全局极简章节星轨直连胶囊 -->
+  <nav id="chapter-rail-nav" class="hidden" aria-label="章节导航">
+    <button type="button" class="rail-pill" data-chapter="map">🗺️ Ⅰ 轨迹</button>
+    <button type="button" class="rail-pill" data-chapter="countdown">⏳ Ⅱ 时光</button>
+    <button type="button" class="rail-pill" data-chapter="particles">🪐 Ⅲ 星球</button>
+  </nav>
+
 
   <!-- 装饰性环境星光层（强制 pointer-events: none 绝不拦截点击） -->
   <canvas id="ambient-bg-canvas" style="position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;" width="2746" height="1644"></canvas>
@@ -1420,7 +1773,15 @@
           <button id="btn-celeb-continue" type="button" style="padding:6px 14px;border-radius:999px;background:#fff5f7;color:var(--coral-deep);font-size:12px;font-weight:700;border:1px solid var(--blush-border);">继续探索地图</button>
           <button id="btn-celeb-replay" type="button" style="padding:6px 14px;border-radius:999px;background:#fdf2f5;color:var(--coral-deep);font-size:12px;font-weight:700;border:1px dashed var(--blush-border);">🎬 再看一遍巡游</button>
         </div>
-      </div>
+      
+        <div style="margin-top:16px;display:flex;justify-content:center;">
+          <button id="btn-celeb-to-countdown" type="button" class="cinema-next-chapter-btn">
+            <span>⏳</span>
+            <span>11,053 km 已走过 · 前往 Part 2 时光胶囊</span>
+            <span>→</span>
+          </button>
+        </div>
+</div>
     </div>
 
     <!-- 底部横向路线时间轴 -->
@@ -1498,6 +1859,19 @@
        PART 2: 恋爱倒数日 ("Time With You 💗")
        ========================================================================= -->
   <section id="view-countdown" class="page flex-page hidden pastel-bg" style="flex-direction:column;align-items:center;justify-content:center;padding:24px;overflow-y:auto;">
+    <!-- 手电筒探索隐藏星图暗纹（滑动/悬停点亮） -->
+    <div id="cd-torch-layer" aria-hidden="true">
+      <div class="torch-pattern">
+        <span>2025.12.25 初见心动</span><span>✦ 天津</span><span>11,053 km</span><span>✦ 泰安</span>
+        <span>Xx &amp; Gloria</span><span>✦ 长沙</span><span>365 Days</span><span>✦ 南昌</span>
+        <span>Sweet Nothing</span><span>✦ 秦皇岛</span><span>✦ 铜仁</span><span>一周年快乐</span>
+        <span>✦ 西江千户苗寨</span><span>✦ 贵阳</span><span>✦ 安顺</span><span>山河与你</span>
+        <span>✦ 重庆</span><span>✦ 都江堰</span><span>✦ 成都</span><span>✦ 深圳</span>
+        <span>Always &amp; Forever</span><span>✦ 呼和浩特</span><span>✦ 广州</span><span>✦ 下一站未知但有你</span>
+        <span>2025.12.25</span><span>10 省 · 15 城</span><span>Xx ♥ Gloria</span><span>365 Days</span>
+      </div>
+    </div>
+
     <button id="btn-cd-back-hub" type="button" class="pill-btn-light" style="position:fixed;top:18px;right:18px;z-index:20;padding:8px 15px;font-size:13px;">
       <span>🏠</span>
       <span>返回主页</span>
@@ -1549,7 +1923,20 @@
         </button>
       </div>
     </div>
-  </section>
+  
+    <!-- 动态心跳波纹 + 电影字幕式下一章引导 -->
+    <div id="cd-heartbeat-panel">
+      <canvas id="cd-heartbeat-canvas" width="560" height="54"></canvas>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;">
+        <span style="font-size:11px;color:#9b92a6;">✨ 在背景轻划手指，点亮隐藏的 15 城星光暗纹</span>
+      </div>
+      <button id="btn-cd-to-particles" type="button" class="cinema-next-chapter-btn">
+        <span>🪐</span>
+        <span>下一章：点亮我们的 3D 爱心星球</span>
+        <span>→</span>
+      </button>
+    </div>
+</section>
 
   <!-- =========================================================================
        PART 3: 3D 立体旋转爱心照片星球 & MediaPipe 手势互动宇宙
@@ -2348,17 +2735,12 @@
       /* =======================================================================
          7. 页面路由与防重置保护
          ======================================================================= */
-      function navigateTo(viewName) {
-        if (!isUniverseUnlocked && safeSSGet('xx_gloria_unlocked', '') === '1') {
-          isUniverseUnlocked = true;
-        }
-        if (!isUniverseUnlocked && viewName !== 'gate') {
-          viewName = 'gate';
-        }
+      let isSceneTransitioning = false;
 
+      function applyViewImmediate(viewName, prevView) {
         try {
-          if (currentView === 'map' && viewName !== 'map') stopJourneyAutoplay(true);
-          if (currentView === 'particles' && viewName !== 'particles') {
+          if (prevView === 'map' && viewName !== 'map') stopJourneyAutoplay(true);
+          if (prevView === 'particles' && viewName !== 'particles') {
             stopMediaPipeCamera(true);
             stopVoiceGiftPlayback();
             closePhotoCloseupOverlay(true);
@@ -2389,20 +2771,116 @@
           }
         }
 
+        // 更新全局章节星轨导航胶囊
+        const railEl = $('chapter-rail-nav');
+        if (railEl) {
+          if (['map', 'countdown', 'particles'].includes(viewName) && isUniverseUnlocked) {
+            railEl.classList.remove('hidden');
+            railEl.classList.toggle('dark-theme', viewName === 'particles');
+            railEl.querySelectorAll('.rail-pill').forEach(btn => {
+              btn.classList.toggle('active', btn.dataset.chapter === viewName);
+            });
+          } else {
+            railEl.classList.add('hidden');
+          }
+        }
+
         if (viewName === 'map') {
+          // 镜头高空俯冲落到中国星图
+          mapCam.zoom = 0.68;
+          mapCam.rotX = 0.16;
+          mapCam.rotY = -0.14;
+          mapTargetCam.zoom = 1.0;
+          mapTargetCam.rotX = 0.42;
+          mapTargetCam.rotY = -0.05;
+          mapTargetCam.panX = 0;
+          mapTargetCam.panY = 0;
           resizeMapCanvas();
           renderRouteTimeline();
           updateMapStats();
+          if (typeof loadAmapChinaGeoJSON === 'function') {
+            loadAmapChinaGeoJSON().catch(() => {});
+          }
         } else if (viewName === 'countdown') {
           updateCountdownCards();
+          const cdEl = $('view-countdown');
+          if (cdEl) {
+            cdEl.classList.remove('cd-animate-enter');
+            void cdEl.offsetWidth;
+            cdEl.classList.add('cd-animate-enter');
+          }
+          if (typeof animateCountdownNumbers === 'function') {
+            animateCountdownNumbers();
+          }
+          if (typeof startCountdownHeartbeatLoop === 'function') {
+            startCountdownHeartbeatLoop();
+          }
         } else if (viewName === 'particles') {
           resizeParticleCanvas();
           rebuildOrbitPolaroids();
           try { preloadMediaPipeHands().catch(() => {}); } catch (e) {}
           setUniverse3DMode('one', true);
+          if (typeof triggerUniverseEntranceBurst === 'function') {
+            triggerUniverseEntranceBurst();
+          }
           startMediaPipeCamera();
           showToast('🪐 3D 立体爱心照片星球已点亮 · 可拖拽旋转或开启摄像头比手势 ✨');
         }
+      }
+
+      function navigateTo(viewName, opts) {
+        if (!isUniverseUnlocked && safeSSGet('xx_gloria_unlocked', '') === '1') {
+          isUniverseUnlocked = true;
+        }
+        if (!isUniverseUnlocked && viewName !== 'gate') {
+          viewName = 'gate';
+        }
+        const prevView = currentView;
+        if (prevView === viewName) {
+          applyViewImmediate(viewName, prevView);
+          return;
+        }
+
+        const immediate = (opts && opts.immediate) || !prevView || prevView === 'gate' || viewName === 'gate';
+        const bridge = $('cinematic-scene-bridge');
+        if (immediate || !bridge) {
+          applyViewImmediate(viewName, prevView);
+          return;
+        }
+        if (isSceneTransitioning) return;
+        isSceneTransitioning = true;
+
+        // 根据出发与目标场景选择最契合的电影级转场
+        let modeClass = 'mode-mist-fade';
+        let swapDelay = 300;
+        let endDelay = 780;
+
+        if (viewName === 'particles') {
+          modeClass = 'mode-portal-dark';
+          swapDelay = 420;
+          endDelay = 980;
+        } else if (prevView === 'particles') {
+          modeClass = 'mode-portal-light';
+          swapDelay = 380;
+          endDelay = 900;
+        } else if ((prevView === 'map' && viewName === 'countdown') || (prevView === 'countdown' && viewName === 'map')) {
+          modeClass = 'mode-sakura-sweep';
+          swapDelay = 410;
+          endDelay = 880;
+        }
+
+        bridge.className = '';
+        void bridge.offsetWidth;
+        bridge.classList.add(modeClass);
+
+        setTimeout(() => {
+          applyViewImmediate(viewName, prevView);
+        }, swapDelay);
+
+        setTimeout(() => {
+          bridge.className = '';
+          isSceneTransitioning = false;
+        }, endDelay);
       }
 
       window.__UNIVERSE_BOOT__.navigateCallback = navigateTo;
@@ -2694,6 +3172,169 @@
         return Math.round(total);
       }
 
+            /* =====================================================================
+         高德地图 / 阿里云 DataV.GeoAtlas 公开高精度中国分省 GeoJSON 引擎
+         ===================================================================== */
+      let AMAP_CHINA_PROVINCES = null;
+      let amapLoadPromise = null;
+
+      function normalizeAmapProvinceName(rawName) {
+        if (!rawName) return '';
+        const s = String(rawName).trim();
+        if (s.startsWith('内蒙古')) return '内蒙古';
+        if (s.startsWith('黑龙江')) return '黑龙江';
+        if (s.startsWith('广西')) return '广西';
+        if (s.startsWith('新疆')) return '新疆';
+        if (s.startsWith('西藏')) return '西藏';
+        if (s.startsWith('宁夏')) return '宁夏';
+        if (s.startsWith('香港')) return '香港';
+        if (s.startsWith('澳门')) return '澳门';
+        return s.replace(/(特别行政区|自治区|省|市)$/g, '');
+      }
+
+      function dpPerpDistSq(pt, a, b) {
+        let dx = b[0] - a[0], dy = b[1] - a[1];
+        if (dx === 0 && dy === 0) {
+          dx = pt[0] - a[0]; dy = pt[1] - a[1];
+          return dx * dx + dy * dy;
+        }
+        const t = Math.max(0, Math.min(1, ((pt[0] - a[0]) * dx + (pt[1] - a[1]) * dy) / (dx * dx + dy * dy)));
+        const px = a[0] + t * dx, py = a[1] + t * dy;
+        const ex = pt[0] - px, ey = pt[1] - py;
+        return ex * ex + ey * ey;
+      }
+
+      function simplifyRingDP(pts, eps) {
+        if (!Array.isArray(pts) || pts.length <= 5) return pts;
+        const epsSq = eps * eps;
+        const keep = new Uint8Array(pts.length);
+        keep[0] = 1;
+        keep[pts.length - 1] = 1;
+        const stack = [[0, pts.length - 1]];
+        while (stack.length) {
+          const [s, e] = stack.pop();
+          let maxD = 0, idx = -1;
+          for (let i = s + 1; i < e; i++) {
+            const d = dpPerpDistSq(pts[i], pts[s], pts[e]);
+            if (d > maxD) { maxD = d; idx = i; }
+          }
+          if (maxD > epsSq && idx !== -1) {
+            keep[idx] = 1;
+            stack.push([s, idx], [idx, e]);
+          }
+        }
+        const out = [];
+        for (let i = 0; i < pts.length; i++) {
+          if (keep[i]) out.push([+pts[i][0].toFixed(3), +pts[i][1].toFixed(3)]);
+        }
+        return out.length >= 3 ? out : pts.slice(0, 4);
+      }
+
+      function parseAmapGeoJSON(geo) {
+        if (!geo || !Array.isArray(geo.features)) return null;
+        const provinces = [];
+        for (const feat of geo.features) {
+          const props = feat.properties || {};
+          const name = normalizeAmapProvinceName(props.name || '');
+          const geom = feat.geometry;
+          if (!geom || !geom.coordinates) continue;
+
+          const rawPolys = geom.type === 'Polygon'
+            ? [geom.coordinates]
+            : (geom.type === 'MultiPolygon' ? geom.coordinates : []);
+
+          const polys = [];
+          for (const poly of rawPolys) {
+            const outer = poly && poly[0];
+            if (!Array.isArray(outer) || outer.length < 3) continue;
+            // 计算包围盒过滤肉眼不可见的极小碎礁（保留香港/澳门/舟山/南海岛屿）
+            let minLon = 999, maxLon = -999, minLat = 999, maxLat = -999;
+            for (let i = 0; i < outer.length; i++) {
+              const p = outer[i];
+              if (p[0] < minLon) minLon = p[0];
+              if (p[0] > maxLon) maxLon = p[0];
+              if (p[1] < minLat) minLat = p[1];
+              if (p[1] > maxLat) maxLat = p[1];
+            }
+            const span = Math.max(maxLon - minLon, maxLat - minLat);
+            const isSpecialSmall = ['香港', '澳门', '台湾', '海南'].includes(name) || !name;
+            if (!isSpecialSmall && span < 0.14 && polys.length > 0) continue;
+
+            const eps = isSpecialSmall ? 0.025 : 0.075;
+            const simp = simplifyRingDP(outer, eps);
+            if (simp.length >= 3) polys.push(simp);
+          }
+
+          if (polys.length === 0) continue;
+          const c = Array.isArray(props.centroid) && props.centroid.length >= 2
+            ? props.centroid
+            : (Array.isArray(props.center) && props.center.length >= 2 ? props.center : polys[0][0]);
+          provinces.push({
+            name: name || '南海诸岛',
+            isTenDash: !name || (props.adcode === '100000_JD'),
+            center: [c[0], c[1]],
+            polys
+          });
+        }
+        return provinces.length >= 20 ? provinces : null;
+      }
+
+      async function loadAmapChinaGeoJSON() {
+        if (AMAP_CHINA_PROVINCES) return AMAP_CHINA_PROVINCES;
+        if (amapLoadPromise) return amapLoadPromise;
+
+        amapLoadPromise = (async () => {
+          const AMAP_URLS = [
+            'https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json',
+            'https://fastly.jsdelivr.net/gh/echarts-maps/echarts-china-provinces-js@master/china.json'
+          ];
+          const CACHE_KEY = 'https://xx-gloria.local/amap-china-100000-full-v3.json';
+
+          // 1) 优先从 Cache Storage 秒读持久化高德地图数据
+          try {
+            if ('caches' in window) {
+              const cache = await caches.open('xx-gloria-media-v1');
+              const cached = await cache.match(CACHE_KEY);
+              if (cached) {
+                const json = await cached.json();
+                const parsed = parseAmapGeoJSON(json);
+                if (parsed) {
+                  AMAP_CHINA_PROVINCES = parsed;
+                  return parsed;
+                }
+              }
+            }
+          } catch (e) {}
+
+          // 2) 并行/顺次请求高德 DataV 公开接口（带超时保护，绝不阻塞离线使用）
+          for (const url of AMAP_URLS) {
+            try {
+              const ctrl = new AbortController();
+              const timer = setTimeout(() => ctrl.abort(), 5500);
+              const resp = await fetch(url, { mode: 'cors', signal: ctrl.signal });
+              clearTimeout(timer);
+              if (!resp.ok) continue;
+              const text = await resp.text();
+              const json = JSON.parse(text);
+              const parsed = parseAmapGeoJSON(json);
+              if (parsed) {
+                AMAP_CHINA_PROVINCES = parsed;
+                try {
+                  if ('caches' in window) {
+                    const cache = await caches.open('xx-gloria-media-v1');
+                    await cache.put(CACHE_KEY, new Response(text, { headers: { 'Content-Type': 'application/json' } }));
+                  }
+                } catch (ce) {}
+                return parsed;
+              }
+            } catch (e) {}
+          }
+          return null;
+        })();
+
+        return amapLoadPromise;
+      }
+
       const mapFireworks = [];
       function spawnMapCityFirework(lon, lat) {
         const colors = ['#ff7e95', '#ffd6a5', '#ffb3c6', '#c4b5fd', '#ffffff'];
@@ -2772,54 +3413,85 @@
 
         const litProvinces = getLitProvinceSet();
 
-        // 底层浮雕阴影层
-        for (const prov of CHINA_PROVINCES_34) {
-          mapCtx.beginPath();
-          prov.poly.forEach((pt, idx) => {
-            const p = projectGeo3D(pt[0], pt[1], -1.35);
-            if (idx === 0) mapCtx.moveTo(p.x, p.y);
-            else mapCtx.lineTo(p.x, p.y);
-          });
-          mapCtx.closePath();
-          mapCtx.fillStyle = 'rgba(232, 165, 178, 0.36)';
-          mapCtx.fill();
+        // 优先使用高德 DataV 高精度 34 省真实海岸线数据，离线自动无缝降级到内置轮廓
+        const activeProvinces = AMAP_CHINA_PROVINCES
+          ? AMAP_CHINA_PROVINCES
+          : CHINA_PROVINCES_34.map(p => ({ name: p.name, center: p.center, polys: [p.poly], isTenDash: false }));
+
+        // 1) 底层 3D 浮雕厚壁阴影层
+        mapCtx.fillStyle = 'rgba(226, 152, 168, 0.34)';
+        for (const prov of activeProvinces) {
+          if (prov.isTenDash) continue;
+          for (const ring of prov.polys) {
+            mapCtx.beginPath();
+            for (let idx = 0; idx < ring.length; idx++) {
+              const pt = ring[idx];
+              const p = projectGeo3D(pt[0], pt[1], -1.25);
+              if (idx === 0) mapCtx.moveTo(p.x, p.y);
+              else mapCtx.lineTo(p.x, p.y);
+            }
+            mapCtx.closePath();
+            mapCtx.fill();
+          }
         }
 
-        // 34 省级行政区顶层（去过的省份自动点亮呼吸樱花粉！）
+        // 2) 34 省级行政区顶层（高德精细海岸线 + 去过的省份自动点亮呼吸粉金辉光）
         const pulseGlow = 0.5 + 0.5 * Math.sin(mapAnimTime * 2.2);
-        for (const prov of CHINA_PROVINCES_34) {
-          const isLit = litProvinces.has(prov.name);
-          mapCtx.beginPath();
-          prov.poly.forEach((pt, idx) => {
-            const p = projectGeo3D(pt[0], pt[1], isLit ? 0.35 : 0);
-            if (idx === 0) mapCtx.moveTo(p.x, p.y);
-            else mapCtx.lineTo(p.x, p.y);
-          });
-          mapCtx.closePath();
+        for (const prov of activeProvinces) {
+          if (prov.isTenDash) {
+            mapCtx.save();
+            mapCtx.strokeStyle = 'rgba(242, 116, 136, 0.52)';
+            mapCtx.lineWidth = 1.15;
+            mapCtx.setLineDash([4, 4]);
+            for (const ring of prov.polys) {
+              mapCtx.beginPath();
+              for (let idx = 0; idx < ring.length; idx++) {
+                const p = projectGeo3D(ring[idx][0], ring[idx][1], 0);
+                if (idx === 0) mapCtx.moveTo(p.x, p.y);
+                else mapCtx.lineTo(p.x, p.y);
+              }
+              mapCtx.stroke();
+            }
+            mapCtx.restore();
+            continue;
+          }
 
+          const isLit = litProvinces.has(prov.name);
+          const elevZ = isLit ? 0.38 : 0;
+
+          let fillStyleVal = 'rgba(255, 255, 255, 0.91)';
           if (isLit) {
-            const cProj = projectGeo3D(prov.center[0], prov.center[1], 0.35);
-            const grad = mapCtx.createRadialGradient(cProj.x, cProj.y, 4, cProj.x, cProj.y, 58 * mapCam.zoom);
-            grad.addColorStop(0, `rgba(255, 143, 163, ${0.42 + pulseGlow * 0.14})`);
-            grad.addColorStop(1, 'rgba(255, 214, 224, 0.72)');
-            mapCtx.fillStyle = grad;
+            const cProj = projectGeo3D(prov.center[0], prov.center[1], elevZ);
+            const grad = mapCtx.createRadialGradient(cProj.x, cProj.y, 4, cProj.x, cProj.y, 68 * mapCam.zoom);
+            grad.addColorStop(0, `rgba(255, 138, 160, ${0.46 + pulseGlow * 0.14})`);
+            grad.addColorStop(0.65, 'rgba(255, 206, 218, 0.78)');
+            grad.addColorStop(1, 'rgba(255, 232, 238, 0.84)');
+            fillStyleVal = grad;
+          }
+
+          mapCtx.fillStyle = fillStyleVal;
+          mapCtx.strokeStyle = isLit ? 'rgba(235, 96, 122, 0.82)' : 'rgba(242, 116, 136, 0.30)';
+          mapCtx.lineWidth = isLit ? 1.35 : 0.9;
+          mapCtx.lineJoin = 'round';
+
+          for (const ring of prov.polys) {
+            mapCtx.beginPath();
+            for (let idx = 0; idx < ring.length; idx++) {
+              const pt = ring[idx];
+              const p = projectGeo3D(pt[0], pt[1], elevZ);
+              if (idx === 0) mapCtx.moveTo(p.x, p.y);
+              else mapCtx.lineTo(p.x, p.y);
+            }
+            mapCtx.closePath();
             mapCtx.fill();
-            mapCtx.strokeStyle = 'rgba(242, 116, 136, 0.78)';
-            mapCtx.lineWidth = 1.45;
-            mapCtx.stroke();
-          } else {
-            mapCtx.fillStyle = 'rgba(255, 255, 255, 0.90)';
-            mapCtx.fill();
-            mapCtx.strokeStyle = 'rgba(242, 116, 136, 0.28)';
-            mapCtx.lineWidth = 1.05;
             mapCtx.stroke();
           }
 
-          if (mapCam.zoom >= 1.15 && !['香港', '澳门'].includes(prov.name)) {
-            const cp = projectGeo3D(prov.center[0], prov.center[1], isLit ? 0.4 : 0.05);
+          if (mapCam.zoom >= 1.12 && !['香港', '澳门'].includes(prov.name)) {
+            const cp = projectGeo3D(prov.center[0], prov.center[1], isLit ? 0.44 : 0.06);
             mapCtx.font = '600 10px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
             mapCtx.textAlign = 'center';
-            mapCtx.fillStyle = isLit ? 'rgba(214, 75, 102, 0.85)' : 'rgba(155, 146, 166, 0.65)';
+            mapCtx.fillStyle = isLit ? 'rgba(214, 75, 102, 0.88)' : 'rgba(155, 146, 166, 0.65)';
             mapCtx.fillText(prov.name, cp.x, cp.y);
           }
         }
@@ -5957,6 +6629,7 @@
             el.classList.add('done');
           };
 
+          try { if (typeof loadAmapChinaGeoJSON === 'function') loadAmapChinaGeoJSON().catch(() => {}); } catch (e) {}
           const allPhotoUrls = [];
           cityMemories.forEach(c => {
             const list = photoGalleryCache[c.id] || [];
@@ -6107,7 +6780,241 @@
         }
       })();
     })();
-  </script>
+  
+      /* =====================================================================
+         CREATIVE ENGINES:
+         1. Photo Ambient Color (Codrops Atmospheric Depth Gallery)
+         2. Part 3 Particle Entrance Convergence Burst
+         3. Part 2 Torch Reveal + Live Heartbeat Wave + Animated Day Count-Up
+         4. Global Chapter Star-Rail & Next-Chapter Cinematic CTAs
+         ===================================================================== */
+      const ambientColorCache = new Map();
+      const ambientCanvas = document.createElement('canvas');
+      ambientCanvas.width = 16;
+      ambientCanvas.height = 16;
+      const ambientCtx = ambientCanvas.getContext('2d', { willReadFrequently: true });
+
+      function applyAmbientRGB(r, g, b) {
+        const root = document.documentElement;
+        root.style.setProperty('--ambient-r', String(Math.round(r)));
+        root.style.setProperty('--ambient-g', String(Math.round(g)));
+        root.style.setProperty('--ambient-b', String(Math.round(b)));
+      }
+
+      function extractAndApplyPhotoAmbient(imgEl) {
+        if (!imgEl || !imgEl.naturalWidth || !ambientCtx) return;
+        const key = imgEl.currentSrc || imgEl.src;
+        if (!key) return;
+        if (ambientColorCache.has(key)) {
+          const [r, g, b] = ambientColorCache.get(key);
+          applyAmbientRGB(r, g, b);
+          return;
+        }
+        try {
+          ambientCtx.clearRect(0, 0, 16, 16);
+          ambientCtx.drawImage(imgEl, 0, 0, 16, 16);
+          const data = ambientCtx.getImageData(0, 0, 16, 16).data;
+          let rSum = 0, gSum = 0, bSum = 0, wSum = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            const r = data[i], g = data[i + 1], b = data[i + 2];
+            const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
+            const sat = maxC > 0 ? (maxC - minC) / maxC : 0;
+            const lum = (r * 0.299 + g * 0.587 + b * 0.114) / 255;
+            if (lum < 0.12 || lum > 0.92) continue;
+            const weight = 0.35 + sat * 2.2;
+            rSum += r * weight;
+            gSum += g * weight;
+            bSum += b * weight;
+            wSum += weight;
+          }
+          let r = 242, g = 116, b = 136;
+          if (wSum > 0.5) {
+            // 与浪漫粉金基调柔和融合，保证色彩始终高级不发灰
+            r = (rSum / wSum) * 0.72 + 242 * 0.28;
+            g = (gSum / wSum) * 0.72 + 128 * 0.28;
+            b = (bSum / wSum) * 0.72 + 148 * 0.28;
+          }
+          ambientColorCache.set(key, [r, g, b]);
+          applyAmbientRGB(r, g, b);
+        } catch (e) {
+          applyAmbientRGB(242, 116, 136);
+        }
+      }
+
+      ['ap-photo-img', 'closeup-photo-img'].forEach(id => {
+        const el = $(id);
+        if (!el) return;
+        el.addEventListener('load', () => extractAndApplyPhotoAmbient(el));
+      });
+
+      // Part 3 进入时让 3D 粒子从宇宙深处由散到聚，飞速聚拢成跳动爱心
+      function triggerUniverseEntranceBurst() {
+        try {
+          if (!Array.isArray(universeParticles) || universeParticles.length === 0) return;
+          for (let i = 0; i < universeParticles.length; i++) {
+            const p = universeParticles[i];
+            const theta = Math.random() * Math.PI * 2;
+            const phi = Math.acos(2 * Math.random() - 1);
+            const dist = 2.6 + Math.random() * 2.2;
+            p.x = dist * Math.sin(phi) * Math.cos(theta);
+            p.y = dist * Math.sin(phi) * Math.sin(theta);
+            p.z = dist * Math.cos(phi);
+          }
+        } catch (e) {}
+      }
+
+      // Part 2 数字丝滑滚动计数动效
+      function animateCountdownNumbers() {
+        ['cd-together-days', 'cd-xx-days', 'cd-gloria-days'].forEach((id, idx) => {
+          const el = $(id);
+          if (!el) return;
+          const target = parseInt(el.textContent, 10);
+          if (!Number.isFinite(target) || target <= 0) return;
+          const startTs = performance.now() + idx * 90;
+          const dur = 760;
+          const step = (now) => {
+            if (currentView !== 'countdown') return;
+            const t = Math.max(0, Math.min(1, (now - startTs) / dur));
+            const eased = 1 - Math.pow(1 - t, 3);
+            el.textContent = String(Math.max(1, Math.round(target * eased)));
+            if (t < 1) requestAnimationFrame(step);
+            else el.textContent = String(target);
+          };
+          requestAnimationFrame(step);
+        });
+      }
+
+      // Part 2 手电筒探索隐藏星图暗纹（桌面鼠标 + iPad 触摸 + 静止时温柔漂移）
+      (function initCountdownTorch() {
+        const cdEl = $('view-countdown');
+        const torchEl = $('cd-torch-layer');
+        if (!cdEl || !torchEl) return;
+        let tx = 50, ty = 44, cx = 50, cy = 44;
+        let lastMoveTs = 0;
+
+        const updateTarget = (clientX, clientY) => {
+          const w = window.innerWidth || 1;
+          const h = window.innerHeight || 1;
+          tx = Math.max(0, Math.min(100, (clientX / w) * 100));
+          ty = Math.max(0, Math.min(100, (clientY / h) * 100));
+          lastMoveTs = performance.now();
+        };
+        cdEl.addEventListener('pointermove', (e) => updateTarget(e.clientX, e.clientY), { passive: true });
+        cdEl.addEventListener('touchmove', (e) => {
+          if (e.touches && e.touches[0]) updateTarget(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+
+        function tickTorch(now) {
+          if (currentView === 'countdown') {
+            if (now - lastMoveTs > 2600) {
+              // 无人触摸时缓慢星光巡游，iPad 上也能自然看到隐藏暗纹
+              tx = 50 + Math.cos(now * 0.00055) * 30;
+              ty = 46 + Math.sin(now * 0.00072) * 20;
+            }
+            cx += (tx - cx) * 0.09;
+            cy += (ty - cy) * 0.09;
+            torchEl.style.setProperty('--torch-x', cx.toFixed(2) + '%');
+            torchEl.style.setProperty('--torch-y', cy.toFixed(2) + '%');
+          }
+          requestAnimationFrame(tickTorch);
+        }
+        requestAnimationFrame(tickTorch);
+      })();
+
+      // Part 2 音乐律动粉金心跳波纹线
+      let hbLoopActive = false;
+      function startCountdownHeartbeatLoop() {
+        if (hbLoopActive) return;
+        const canvas = $('cd-heartbeat-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        hbLoopActive = true;
+        let phase = 0;
+
+        function drawHeartbeat() {
+          if (currentView !== 'countdown') {
+            hbLoopActive = false;
+            return;
+          }
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const cw = canvas.clientWidth || 520;
+          const ch = canvas.clientHeight || 54;
+          if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(ch * dpr)) {
+            canvas.width = Math.round(cw * dpr);
+            canvas.height = Math.round(ch * dpr);
+          }
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, cw, ch);
+
+          let audioBoost = 0;
+          try {
+            if (typeof getAudioEnergy === 'function') audioBoost = getAudioEnergy();
+          } catch (e) {}
+
+          phase += 0.032 + audioBoost * 0.035;
+          const midY = ch * 0.52;
+
+          // 绘制粉金渐变心跳曲线
+          const grad = ctx.createLinearGradient(0, 0, cw, 0);
+          grad.addColorStop(0, 'rgba(242, 116, 136, 0.08)');
+          grad.addColorStop(0.25, 'rgba(242, 116, 136, 0.72)');
+          grad.addColorStop(0.5, 'rgba(255, 110, 145, 0.96)');
+          grad.addColorStop(0.75, 'rgba(242, 116, 136, 0.72)');
+          grad.addColorStop(1, 'rgba(242, 116, 136, 0.08)');
+
+          ctx.beginPath();
+          for (let x = 0; x <= cw; x += 2) {
+            const nx = x / cw;
+            const env = Math.sin(nx * Math.PI);
+            const t = (nx * 4.5 - phase * 0.65) % 1;
+            const u = t < 0 ? t + 1 : t;
+            // 经典柔美心电波脉冲包络
+            let ecg = 0;
+            if (u > 0.38 && u < 0.44) ecg = -Math.sin(((u - 0.38) / 0.06) * Math.PI) * 0.35;
+            else if (u >= 0.44 && u < 0.50) ecg = Math.sin(((u - 0.44) / 0.06) * Math.PI) * 1.15;
+            else if (u >= 0.50 && u < 0.55) ecg = -Math.sin(((u - 0.50) / 0.05) * Math.PI) * 0.52;
+            else if (u >= 0.60 && u < 0.72) ecg = Math.sin(((u - 0.60) / 0.12) * Math.PI) * 0.28;
+            const amp = (13 + audioBoost * 11) * env;
+            const y = midY - ecg * amp + Math.sin(nx * 12 + phase) * 1.2 * env;
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 2.1;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+
+          requestAnimationFrame(drawHeartbeat);
+        }
+        requestAnimationFrame(drawHeartbeat);
+      }
+
+      // 绑定全局章节星轨导航 & 下一章电影字幕按钮
+      (function bindChapterBridgeButtons() {
+        const rail = $('chapter-rail-nav');
+        if (rail) {
+          rail.querySelectorAll('.rail-pill').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const target = btn.dataset.chapter;
+              if (target) navigateTo(target);
+            });
+          });
+        }
+        const btnCdToP3 = $('btn-cd-to-particles');
+        if (btnCdToP3) {
+          btnCdToP3.addEventListener('click', () => navigateTo('particles'));
+        }
+        const btnCelebToCd = $('btn-celeb-to-countdown');
+        if (btnCelebToCd) {
+          btnCelebToCd.addEventListener('click', () => {
+            const modal = $('all-lit-celebration');
+            if (modal) modal.classList.remove('open');
+            navigateTo('countdown');
+          });
+        }
+      })();
+
+    </script>
 
 
 </body></html>
