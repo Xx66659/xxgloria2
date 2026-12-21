@@ -2630,6 +2630,69 @@
       }
 
       /* =======================================================================
+         9.5 全站照片后台预加载 & 防串图流畅切换引擎（彻底解决巡游重复显示上一张图）
+         ======================================================================= */
+      const preloadedImageMap = new Map(); // url -> { img, ready, promise }
+      let photoPreloadStarted = false;
+      let autoplaySlideToken = 0;
+
+      function ensurePhotoLoaded(url) {
+        if (!url) return Promise.resolve(null);
+        const existing = preloadedImageMap.get(url);
+        if (existing) return existing.promise;
+
+        const img = new Image();
+        img.decoding = 'async';
+        const entry = { img, ready: false, promise: null };
+        entry.promise = new Promise((resolve) => {
+          const done = () => {
+            entry.ready = true;
+            resolve(img);
+          };
+          img.onload = () => {
+            if (typeof img.decode === 'function') {
+              img.decode().then(done).catch(done);
+            } else {
+              done();
+            }
+          };
+          img.onerror = () => resolve(null);
+          img.src = url;
+          if (img.complete && img.naturalWidth > 0) done();
+        });
+        preloadedImageMap.set(url, entry);
+        return entry.promise;
+      }
+
+      function preloadCityPhotosByIndex(idx) {
+        if (!cityMemories || idx < 0 || idx >= cityMemories.length) return;
+        const c = cityMemories[idx];
+        const list = (c && photoGalleryCache[c.id]) || [];
+        list.forEach(url => ensurePhotoLoaded(url));
+      }
+
+      function preloadAllPhotosInBackground() {
+        if (photoPreloadStarted) return;
+        photoPreloadStarted = true;
+        const allUrls = [];
+        cityMemories.forEach(c => {
+          const list = photoGalleryCache[c.id] || [];
+          list.forEach(u => { if (u && !allUrls.includes(u)) allUrls.push(u); });
+        });
+        if (allUrls.length === 0) return;
+
+        // 4 路并发静默预加载全部 18 张 WebP（总计仅 ~1.5 MB），进入地图或星河前即全部常驻内存
+        let cursor = 0;
+        const worker = async () => {
+          while (cursor < allUrls.length) {
+            const url = allUrls[cursor++];
+            await ensurePhotoLoaded(url);
+          }
+        };
+        for (let i = 0; i < 4; i++) worker();
+      }
+
+      /* =======================================================================
          10. 3D 翻转明信片自动巡游放映机
          ======================================================================= */
       let isAutoplayRunning = false;
@@ -2708,11 +2771,18 @@
         $('ap-memory-title').textContent = city.title;
         $('ap-memory-story').textContent = city.story;
 
-        renderAutoplayPhotoSlide();
-        scheduleNextFrontTick();
+        // 优先预加载当前及后续 2 座城市的照片
+        preloadCityPhotosByIndex(idx);
+        preloadCityPhotosByIndex(idx + 1);
+        preloadCityPhotosByIndex(idx + 2);
+
+        renderAutoplayPhotoSlide(() => {
+          scheduleNextFrontTick();
+        });
       }
 
-      function renderAutoplayPhotoSlide() {
+      function renderAutoplayPhotoSlide(onPhotoReady) {
+        const token = ++autoplaySlideToken;
         const city = cityMemories[autoplayCityIdx];
         const photos = photoGalleryCache[city.id] || [];
         const imgEl = $('ap-photo-img');
@@ -2723,7 +2793,9 @@
 
         if (photos.length > 0) {
           if (autoplayPhotoIdx >= photos.length) autoplayPhotoIdx = 0;
-          imgEl.src = photos[autoplayPhotoIdx];
+          const targetUrl = photos[autoplayPhotoIdx];
+
+          imgEl.style.transition = 'opacity 0.24s ease';
           imgEl.style.display = 'block';
           phEl.style.display = 'none';
           counterEl.style.display = 'block';
@@ -2734,10 +2806,38 @@
             dot.style.cssText = `width:${pIdx === autoplayPhotoIdx ? '14px' : '6px'};height:6px;border-radius:999px;background:${pIdx === autoplayPhotoIdx ? '#ff7e95' : 'rgba(255,255,255,0.78)'};transition:all 0.25s;`;
             dotsEl.appendChild(dot);
           });
+
+          const cached = preloadedImageMap.get(targetUrl);
+          if (cached && cached.ready) {
+            imgEl.src = targetUrl;
+            imgEl.style.opacity = '1';
+            if (typeof onPhotoReady === 'function') onPhotoReady();
+          } else {
+            // 未加载完前先隐藏旧照片，绝不残留上一座城市的画面；等新图就绪后再开始停留计时
+            imgEl.style.opacity = '0';
+            let callbackFired = false;
+            const finishOnce = () => {
+              if (callbackFired || token !== autoplaySlideToken) return;
+              callbackFired = true;
+              if (typeof onPhotoReady === 'function') onPhotoReady();
+            };
+            const maxWaitTimer = setTimeout(finishOnce, 4500);
+            ensurePhotoLoaded(targetUrl).then(() => {
+              clearTimeout(maxWaitTimer);
+              if (token !== autoplaySlideToken) return;
+              imgEl.src = targetUrl;
+              requestAnimationFrame(() => {
+                if (token === autoplaySlideToken) imgEl.style.opacity = '1';
+              });
+              finishOnce();
+            });
+          }
         } else {
           imgEl.style.display = 'none';
+          imgEl.style.opacity = '0';
           phEl.style.display = 'block';
           counterEl.style.display = 'none';
+          if (typeof onPhotoReady === 'function') onPhotoReady();
         }
       }
 
@@ -2751,8 +2851,9 @@
           autoplayTimer = setTimeout(() => {
             if (!isAutoplayRunning || isAutoplayPaused) return;
             autoplayPhotoIdx++;
-            renderAutoplayPhotoSlide();
-            scheduleNextFrontTick();
+            renderAutoplayPhotoSlide(() => {
+              scheduleNextFrontTick();
+            });
           }, 2100);
         } else {
           const dwellMs = photos.length > 0 ? 2300 : 1800;
@@ -3446,9 +3547,20 @@
         const imgEl = $('closeup-photo-img');
         const phEl = $('closeup-photo-placeholder');
         if (item.photo) {
-          imgEl.src = item.photo;
           imgEl.style.display = 'block';
           phEl.style.display = 'none';
+          const cEntry = preloadedImageMap.get(item.photo);
+          if (cEntry && cEntry.ready) {
+            imgEl.src = item.photo;
+            imgEl.style.opacity = '1';
+          } else {
+            imgEl.style.opacity = '0';
+            const reqUrl = item.photo;
+            ensurePhotoLoaded(reqUrl).then(() => {
+              imgEl.src = reqUrl;
+              imgEl.style.opacity = '1';
+            });
+          }
         } else {
           imgEl.style.display = 'none';
           phEl.style.display = 'block';
@@ -4906,6 +5018,7 @@
         }
 
         window.__UNIVERSE_READY__();
+        setTimeout(() => { try { preloadAllPhotosInBackground(); } catch (e) {} }, 350);
 
         try {
           updateCountdownCards();
