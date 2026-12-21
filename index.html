@@ -750,6 +750,64 @@
         bottom: 108px !important;
       }
     }
+
+    /* === 门禁全资源预加载进度条与锁定态 === */
+    .gate-preload-panel {
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 245, 248, 0.88);
+      border: 1px solid rgba(245, 181, 194, 0.65);
+      transition: all 0.35s ease;
+    }
+    .gate-preload-panel.ready {
+      background: rgba(236, 253, 245, 0.86);
+      border-color: rgba(52, 211, 153, 0.55);
+    }
+    .gate-preload-bar-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(242, 116, 136, 0.16);
+      overflow: hidden;
+      margin: 7px 0;
+    }
+    .gate-preload-bar-fill {
+      width: 4%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff7e95 0%, #ffb3c6 50%, #ffd6a5 100%);
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .gate-preload-panel.ready .gate-preload-bar-fill {
+      background: linear-gradient(90deg, #34d399 0%, #6ee7b7 100%);
+    }
+    .gate-preload-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: #7c7288;
+    }
+    .gate-preload-chip {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(245, 181, 194, 0.45);
+      transition: all 0.25s ease;
+    }
+    .gate-preload-chip.done {
+      color: #059669;
+      border-color: rgba(52, 211, 153, 0.55);
+      background: rgba(236, 253, 245, 0.92);
+    }
+    .gate-input:disabled {
+      opacity: 0.56;
+      background: rgba(248, 245, 249, 0.85);
+      cursor: not-allowed;
+    }
   </style>
 
   <!-- 首屏兜底事件引擎：在 <head> 中立即初始化门禁校验与用户上传曲目自动播放触发 -->
@@ -915,9 +973,25 @@
 
     <!-- 专属宇宙密码门禁磨砂玻璃卡片（无任何密码提示） -->
     <div id="gate-glass-card" class="gate-glass-card">
-      <div style="text-align:center;margin-bottom:14px;">
+      <div style="text-align:center;margin-bottom:12px;">
         <h2 class="title-cute" style="font-size:19px;font-weight:800;">🔐 宇宙专属通行证</h2>
-        <p style="font-size:11px;color:#8e8599;margin-top:3px;">输入我们的秘密暗号，开启 365 天星河记忆</p>
+        <p style="font-size:11px;color:#8e8599;margin-top:3px;">资源加载完成后即可输入暗号，开启 365 天星河记忆</p>
+      </div>
+
+      <div id="gate-preload-panel" class="gate-preload-panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:800;color:var(--coral-deep);">
+          <span id="gate-preload-title">✨ 正在预加载星空回忆资源...</span>
+          <span id="gate-preload-pct">0%</span>
+        </div>
+        <div class="gate-preload-bar-track">
+          <div id="gate-preload-bar" class="gate-preload-bar-fill"></div>
+        </div>
+        <div class="gate-preload-chips">
+          <span id="chip-load-photos" class="gate-preload-chip">📷 照片 0/18</span>
+          <span id="chip-load-bgm" class="gate-preload-chip">🎵 音乐</span>
+          <span id="chip-load-voice" class="gate-preload-chip">🎙️ 语音</span>
+          <span id="chip-load-gesture" class="gate-preload-chip">✋ 手势</span>
+        </div>
       </div>
 
       <form id="gate-unlock-form" onsubmit="event.preventDefault(); window.__EARLY_VERIFY_GATE__();" style="display:flex;flex-direction:column;gap:10px;">
@@ -941,12 +1015,35 @@
         </button>
         <script>
           (function () {
-            var b = document.getElementById('btn-gate-unlock'), html = b.innerHTML;
+            var b = document.getElementById('btn-gate-unlock');
+            var u = document.getElementById('gate-username-input');
+            var p = document.getElementById('gate-password-input');
+            var origHtml = b.innerHTML;
             b.disabled = true;
-            b.textContent = '⏳ 宇宙加载中，请稍等…';
+            if (u) u.disabled = true;
+            if (p) { p.disabled = true; p.placeholder = '等待全部资源加载完成...'; }
+            b.textContent = '⏳ 资源预加载中 (0%)…';
+
+            window.__UPDATE_GATE_PROGRESS__ = function (pct, text) {
+              var bar = document.getElementById('gate-preload-bar');
+              var pctEl = document.getElementById('gate-preload-pct');
+              var titleEl = document.getElementById('gate-preload-title');
+              if (bar) bar.style.width = Math.max(4, Math.min(100, pct)) + '%';
+              if (pctEl) pctEl.textContent = Math.round(pct) + '%';
+              if (titleEl && text) titleEl.textContent = text;
+              if (!window.__UNIVERSE_BOOT__.ready && b) {
+                b.textContent = '⏳ 资源预加载中 (' + Math.round(pct) + '%)…';
+              }
+            };
+
             window.__UNIVERSE_READY__ = function () {
               window.__UNIVERSE_BOOT__.ready = true;
-              b.innerHTML = html;
+              var panel = document.getElementById('gate-preload-panel');
+              if (panel) panel.classList.add('ready');
+              window.__UPDATE_GATE_PROGRESS__(100, '✅ 全部星空回忆已就绪，请输入暗号 ✨');
+              if (u) u.disabled = false;
+              if (p) { p.disabled = false; p.placeholder = '请输入专属秘密暗号...'; }
+              b.innerHTML = origHtml;
               b.disabled = false;
             };
           })();
@@ -2636,30 +2733,53 @@
       let photoPreloadStarted = false;
       let autoplaySlideToken = 0;
 
+      const photoBlobUrlMap = new Map(); // original url -> blob: ObjectURL (常驻内存零网络二次校验)
+
+      function getFastPhotoUrl(url) {
+        return photoBlobUrlMap.get(url) || url;
+      }
+
       function ensurePhotoLoaded(url) {
         if (!url) return Promise.resolve(null);
         const existing = preloadedImageMap.get(url);
         if (existing) return existing.promise;
 
-        const img = new Image();
-        img.decoding = 'async';
-        const entry = { img, ready: false, promise: null };
-        entry.promise = new Promise((resolve) => {
-          const done = () => {
-            entry.ready = true;
-            resolve(img);
-          };
-          img.onload = () => {
-            if (typeof img.decode === 'function') {
-              img.decode().then(done).catch(done);
-            } else {
-              done();
-            }
-          };
-          img.onerror = () => resolve(null);
-          img.src = url;
-          if (img.complete && img.naturalWidth > 0) done();
-        });
+        const entry = { img: null, ready: false, blobUrl: null, promise: null };
+        entry.promise = (async () => {
+          let loadSrc = url;
+          // 优先通过 fetch 拉成 Blob ObjectURL 常驻内存，彻底避免 Safari 切换城市时重复向 GitHub 发起网络校验
+          if (!url.startsWith('data:') && !url.startsWith('blob:')) {
+            try {
+              const resp = await fetch(url, { cache: 'force-cache' });
+              if (resp.ok) {
+                const blob = await resp.blob();
+                const objUrl = URL.createObjectURL(blob);
+                entry.blobUrl = objUrl;
+                photoBlobUrlMap.set(url, objUrl);
+                loadSrc = objUrl;
+              }
+            } catch (e) {}
+          }
+          return await new Promise((resolve) => {
+            const img = new Image();
+            img.decoding = 'async';
+            entry.img = img;
+            const done = () => {
+              entry.ready = true;
+              resolve(img);
+            };
+            img.onload = () => {
+              if (typeof img.decode === 'function') {
+                img.decode().then(done).catch(done);
+              } else {
+                done();
+              }
+            };
+            img.onerror = () => resolve(null);
+            img.src = loadSrc;
+            if (img.complete && img.naturalWidth > 0) done();
+          });
+        })();
         preloadedImageMap.set(url, entry);
         return entry.promise;
       }
@@ -2809,7 +2929,7 @@
 
           const cached = preloadedImageMap.get(targetUrl);
           if (cached && cached.ready) {
-            imgEl.src = targetUrl;
+            imgEl.src = getFastPhotoUrl(targetUrl);
             imgEl.style.opacity = '1';
             if (typeof onPhotoReady === 'function') onPhotoReady();
           } else {
@@ -2825,7 +2945,7 @@
             ensurePhotoLoaded(targetUrl).then(() => {
               clearTimeout(maxWaitTimer);
               if (token !== autoplaySlideToken) return;
-              imgEl.src = targetUrl;
+              imgEl.src = getFastPhotoUrl(targetUrl);
               requestAnimationFrame(() => {
                 if (token === autoplaySlideToken) imgEl.style.opacity = '1';
               });
@@ -3495,7 +3615,7 @@
           if (item.photo) {
             card.innerHTML = `
               <div style="width:100%;aspect-ratio:4/3;border-radius:6px;overflow:hidden;background:#fdf6f8;">
-                <img src="${item.photo}" alt="${item.city}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;" />
+                <img src="${getFastPhotoUrl(item.photo)}" alt="${item.city}" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;" />
               </div>
               <div style="margin-top:3px;text-align:center;font-size:9px;font-weight:800;color:#4a4453;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
                 ♥ ${item.city}
@@ -3551,13 +3671,13 @@
           phEl.style.display = 'none';
           const cEntry = preloadedImageMap.get(item.photo);
           if (cEntry && cEntry.ready) {
-            imgEl.src = item.photo;
+            imgEl.src = getFastPhotoUrl(item.photo);
             imgEl.style.opacity = '1';
           } else {
             imgEl.style.opacity = '0';
             const reqUrl = item.photo;
             ensurePhotoLoaded(reqUrl).then(() => {
-              imgEl.src = reqUrl;
+              imgEl.src = getFastPhotoUrl(reqUrl);
               imgEl.style.opacity = '1';
             });
           }
@@ -5017,8 +5137,135 @@
           } catch (e) {}
         }
 
-        window.__UNIVERSE_READY__();
-        setTimeout(() => { try { preloadAllPhotosInBackground(); } catch (e) {} }, 350);
+        // 全资源并行预加载（6 路照片 Blob 内存解码 + 音乐/语音 Blob 预缓存 + 手势四源竞速预热）
+        // 全部完成后才开放门禁密码输入，确保进入网页后零卡顿、零串图、音乐与手势秒响
+        (async function runGatePreloadBarrier() {
+          const setChipDone = (id, text) => {
+            const el = $(id);
+            if (!el) return;
+            if (text) el.textContent = text;
+            el.classList.add('done');
+          };
+
+          const allPhotoUrls = [];
+          cityMemories.forEach(c => {
+            const list = photoGalleryCache[c.id] || [];
+            list.forEach(u => { if (u && !allPhotoUrls.includes(u)) allPhotoUrls.push(u); });
+          });
+
+          const totalPhotos = allPhotoUrls.length;
+          let photosDone = 0;
+          let bgmDone = false;
+          let voiceDone = false;
+          let gestureDone = false;
+
+          const updateProgress = () => {
+            const photoRatio = totalPhotos > 0 ? (photosDone / totalPhotos) : 1;
+            const pct = photoRatio * 58 + (bgmDone ? 18 : 0) + (voiceDone ? 8 : 0) + (gestureDone ? 16 : 0);
+            const photoChip = $('chip-load-photos');
+            if (photoChip) {
+              photoChip.textContent = photosDone >= totalPhotos
+                ? `📷 照片 ${totalPhotos}/${totalPhotos} ✓`
+                : `📷 照片 ${photosDone}/${totalPhotos}`;
+              if (photosDone >= totalPhotos) photoChip.classList.add('done');
+            }
+            if (typeof window.__UPDATE_GATE_PROGRESS__ === 'function') {
+              const hint = pct < 55
+                ? '✨ 正在预加载 18 张回忆照片...'
+                : (pct < 84 ? '🎵 正在预缓存专属旋律与语音...' : '✋ 正在预热 AI 手势魔法引擎...');
+              window.__UPDATE_GATE_PROGRESS__(pct, hint);
+            }
+          };
+          updateProgress();
+
+          // 任务 1：6 路并发把全部照片拉进内存 Blob 并提前 decode()
+          const photoTask = (async () => {
+            photoPreloadStarted = true;
+            let cursor = 0;
+            const worker = async () => {
+              while (cursor < allPhotoUrls.length) {
+                const u = allPhotoUrls[cursor++];
+                await Promise.race([
+                  ensurePhotoLoaded(u),
+                  new Promise(r => setTimeout(r, 8000))
+                ]);
+                photosDone++;
+                updateProgress();
+              }
+            };
+            await Promise.all(Array.from({ length: Math.min(6, Math.max(1, totalPhotos)) }, () => worker()));
+            // 同步将 photoGalleryCache 更新为内存 Blob URL，地图弹窗/巡游/星河全部 0ms 秒开
+            cityMemories.forEach(c => {
+              const list = photoGalleryCache[c.id];
+              if (Array.isArray(list)) {
+                photoGalleryCache[c.id] = list.map(u => getFastPhotoUrl(u));
+              }
+            });
+          })();
+
+          // 任务 2：预拉取背景音乐为内存 Blob（解锁后 <20ms 立即开播，零缓冲）
+          const bgmTask = (async () => {
+            try {
+              if (customTracks.length > 0 && customTracks[0].url && !customTracks[0].blob) {
+                const resp = await Promise.race([
+                  fetch(customTracks[0].url, { cache: 'force-cache' }),
+                  new Promise((_, rej) => setTimeout(() => rej(new Error('bgm timeout')), 12000))
+                ]);
+                if (resp && resp.ok) {
+                  const blob = await resp.blob();
+                  const objUrl = URL.createObjectURL(blob);
+                  customTracks[0].blob = blob;
+                  customTracks[0].objectUrl = objUrl;
+                  bgmAudioEl.src = objUrl;
+                }
+              }
+            } catch (e) {}
+            bgmDone = true;
+            setChipDone('chip-load-bgm', '🎵 音乐 ✓');
+            updateProgress();
+          })();
+
+          // 任务 3：预拉取专属语音彩蛋为内存 Blob（握拳瞬间零延迟开播）
+          const voiceTask = (async () => {
+            try {
+              if (savedVoiceBlobUrl && !savedVoiceBlobUrl.startsWith('blob:') && !savedVoiceBlobUrl.startsWith('data:')) {
+                const resp = await Promise.race([
+                  fetch(savedVoiceBlobUrl, { cache: 'force-cache' }),
+                  new Promise((_, rej) => setTimeout(() => rej(new Error('voice timeout')), 8000))
+                ]);
+                if (resp && resp.ok) {
+                  const blob = await resp.blob();
+                  savedVoiceBlobRef = blob;
+                  savedVoiceBlobUrl = URL.createObjectURL(blob);
+                }
+              }
+            } catch (e) {}
+            voiceDone = true;
+            setChipDone('chip-load-voice', '🎙️ 语音 ✓');
+            updateProgress();
+          })();
+
+          // 任务 4：并行竞速预热 AI 手势识别引擎（设 7 秒安全上限，弱网绝不永久卡死门禁）
+          const gestureTask = (async () => {
+            let warmOk = false;
+            try {
+              await Promise.race([
+                preloadMediaPipeHands().then(() => { warmOk = true; }),
+                new Promise(r => setTimeout(r, 7000))
+              ]);
+            } catch (e) {}
+            gestureDone = true;
+            setChipDone('chip-load-gesture', warmOk ? '✋ 手势 ✓' : '✋ 手势(按需)');
+            updateProgress();
+          })();
+
+          await Promise.all([photoTask, bgmTask, voiceTask, gestureTask]);
+          window.__UNIVERSE_READY__();
+          // 若是刷新恢复已解锁页面，同步刷新轨道拍立得
+          if (currentView === 'particles') {
+            try { rebuildOrbitPolaroids(); } catch (e) {}
+          }
+        })();
 
         try {
           updateCountdownCards();
