@@ -1431,6 +1431,128 @@
       pointer-events: auto;
     }
 
+  
+    /* =====================================================================
+       V7 NATURAL ORGANIC MOTION: SILKY BUTTONS & ATMOSPHERIC SCENE DISSOLVES
+       ===================================================================== */
+    button,
+    .pill-btn-light,
+    .pill-btn-primary,
+    .chapter-card,
+    .cinema-next-chapter-btn,
+    #chapter-rail-nav .rail-pill {
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                  background 0.38s ease,
+                  border-color 0.38s ease,
+                  color 0.28s ease,
+                  opacity 0.34s ease !important;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .pill-btn-light:hover,
+    .pill-btn-primary:hover,
+    .cinema-next-chapter-btn:hover {
+      transform: translateY(-1.5px) scale(1.015);
+    }
+    .pill-btn-light:active,
+    .pill-btn-primary:active,
+    .cinema-next-chapter-btn:active,
+    #chapter-rail-nav .rail-pill:active,
+    .chapter-card:active {
+      transform: scale(0.968) !important;
+      transition-duration: 0.14s !important;
+    }
+
+    /* 柔和点击水波星光反馈（所有按钮通用，不生硬） */
+    .btn-soft-ripple {
+      position: fixed;
+      width: 18px;
+      height: 18px;
+      margin-left: -9px;
+      margin-top: -9px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9995;
+      background: radial-gradient(circle, rgba(255, 198, 214, 0.52) 0%, rgba(242, 116, 136, 0.20) 48%, rgba(242, 116, 136, 0) 75%);
+      animation: softTapBloom 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes softTapBloom {
+      0%   { transform: scale(0.4); opacity: 0.85; }
+      100% { transform: scale(5.2); opacity: 0; }
+    }
+
+    /* 覆盖转场帷幕为更自然、无硬边的呼吸式星雾 / 暮色融溶 */
+    #cinematic-scene-bridge.mode-sakura-sweep .bridge-veil {
+      background: radial-gradient(
+        ellipse at 50% 48%,
+        rgba(255, 248, 250, 0.96) 0%,
+        rgba(255, 232, 240, 0.92) 55%,
+        rgba(252, 218, 229, 0.88) 100%
+      );
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      animation: naturalSilkDissolve 0.88s cubic-bezier(0.37, 0, 0.63, 1) forwards !important;
+    }
+    #cinematic-scene-bridge.mode-mist-fade .bridge-veil {
+      background: radial-gradient(
+        ellipse at 50% 48%,
+        rgba(255, 250, 252, 0.96) 0%,
+        rgba(255, 236, 242, 0.90) 100%
+      );
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      animation: naturalSilkDissolve 0.82s cubic-bezier(0.37, 0, 0.63, 1) forwards !important;
+    }
+    /* 进入 Part 3：丝滑暮色星夜融溶（去掉生硬圆环边缘） */
+    #cinematic-scene-bridge.mode-portal-dark .bridge-portal {
+      display: none !important;
+    }
+    #cinematic-scene-bridge.mode-portal-dark .bridge-veil {
+      background: radial-gradient(
+        ellipse at 50% 50%,
+        rgba(8, 12, 28, 0.97) 0%,
+        rgba(4, 7, 18, 0.98) 60%,
+        rgba(3, 5, 12, 0.99) 100%
+      );
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      animation: naturalTwilightImmerse 1.05s cubic-bezier(0.37, 0, 0.63, 1) forwards !important;
+    }
+    /* 离开 Part 3：温柔晨雾破晓融溶 */
+    #cinematic-scene-bridge.mode-portal-light .bridge-portal {
+      display: none !important;
+    }
+    #cinematic-scene-bridge.mode-portal-light .bridge-veil {
+      background: radial-gradient(
+        ellipse at 50% 50%,
+        rgba(255, 245, 248, 0.96) 0%,
+        rgba(250, 224, 234, 0.94) 65%,
+        rgba(242, 206, 220, 0.90) 100%
+      );
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      animation: naturalSilkDissolve 0.92s cubic-bezier(0.37, 0, 0.63, 1) forwards !important;
+    }
+    @keyframes naturalSilkDissolve {
+      0%   { opacity: 0; }
+      40%  { opacity: 1; }
+      60%  { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    @keyframes naturalTwilightImmerse {
+      0%   { opacity: 0; }
+      38%  { opacity: 1; }
+      62%  { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    .page.cinema-view-enter {
+      animation: naturalViewArrive 0.68s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+    }
+    @keyframes naturalViewArrive {
+      0%   { opacity: 0.35; transform: scale(1.012); }
+      100% { opacity: 1;    transform: scale(1); }
+    }
+
   </style>
 
   <!-- 首屏兜底事件引擎：在 <head> 中立即初始化门禁校验与用户上传曲目自动播放触发 -->
@@ -5036,22 +5158,22 @@
             varying float vKind;
 
             void main() {
-              // 1. 不规则星河自转与旋转加速时的离心弥散湍流
-              float r = length(aPos.xz);
-              float swirlAngle = uTime * (0.045 / (0.45 + r * 0.38)) + uDispersion * (0.28 * sin(aSeed * 6.2831 + r));
-              float cs = cos(swirlAngle), sn = sin(swirlAngle);
-              vec3 p = vec3(
-                aPos.x * cs - aPos.z * sn,
-                aPos.y,
-                aPos.x * sn + aPos.z * cs
+              // 1. 实时不规则有机星河漂移（多频三维柔和湍流，静止时也在缓缓流动呼吸）
+              float s1 = aSeed * 6.28318;
+              float s2 = aSeed * 19.73;
+              float r = length(aPos);
+              vec3 drift = vec3(
+                sin(uTime * 0.28 + s1 + aPos.y * 0.7) * 0.065 + cos(uTime * 0.14 + s2) * 0.035,
+                cos(uTime * 0.24 + s2 + aPos.x * 0.6) * 0.060 + sin(uTime * 0.17 + s1) * 0.030,
+                sin(uTime * 0.22 + s1 * 1.7 + aPos.z * 0.5) * 0.055
               );
 
-              // 旋转时星河向外呼吸弥散 + 不规则三维波浪扰动
-              float dispWave = 1.0 + uDispersion * (0.22 + 0.18 * sin(aSeed * 19.3 + uTime * 2.4)) + uAudio * 0.08;
-              p *= dispWave;
-              p.y += sin(uTime * 0.65 + aSeed * 12.7 + r * 1.4) * (0.035 + uDispersion * 0.14);
+              // 手掌旋转加速时产生自然柔和的星尘视差弥散
+              float flowScale = 1.0 + uDispersion * (1.8 + 0.8 * sin(s2 + uTime * 1.6));
+              vec3 p = aPos + drift * flowScale;
+              p *= (1.0 + uDispersion * (0.09 + 0.06 * sin(s1 + r)) + uAudio * 0.035);
 
-              // 2. 360° 全向三轴自由旋转（Yaw -> Pitch -> Roll）
+              // 2. 全方位 360° 三轴自由旋转（跟随手掌上下左右与斜向自然转动）
               float cy = cos(uYaw), sy = sin(uYaw);
               vec3 p1 = vec3(p.x * cy - p.z * sy, p.y, p.x * sy + p.z * cy);
 
@@ -5061,33 +5183,33 @@
               float cz = cos(uRoll), sz = sin(uRoll);
               vec3 p3 = vec3(p2.x * cz - p2.y * sz, p2.x * sz + p2.y * cz, p2.z);
 
-              // 3. 纵深透视投影（星海环绕在镜头四周，360° 无死角）
-              float camDist = 4.9 / max(0.65, uZoom);
-              float zDepth = p3.z + camDist;
-              if (zDepth < 0.35) {
+              // 3. 沉浸式天球透视（我们身处银河内部，旋转 360° 皆是漫天壮观星河）
+              float fov = 1.52 * clamp(uZoom, 0.78, 1.38);
+              float zDepth = p3.z + 1.35;
+              if (zDepth < 0.25) {
                 gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
                 gl_PointSize = 0.0;
                 vAlpha = 0.0;
                 return;
               }
 
-              float fov = 1.85;
               float aspect = uRes.x / max(1.0, uRes.y);
               float ndcX = (p3.x * fov) / (zDepth * aspect);
               float ndcY = (p3.y * fov) / zDepth;
-
               gl_Position = vec4(ndcX, ndcY, 0.0, 1.0);
 
-              float twinkle = 0.62 + 0.38 * sin(uTime * (1.4 + mod(aSeed * 7.3, 2.8)) + aSeed * 31.4);
-              float depthScale = clamp(4.6 / zDepth, 0.25, 3.8);
-              float dprScale = min(uRes.x, uRes.y) / 760.0;
-              float ptSize = aSize * depthScale * max(0.75, dprScale) * (1.0 + uDispersion * 0.42 + uAudio * 0.22);
+              float twinkle = 0.72 + 0.28 * sin(uTime * (1.1 + mod(aSeed * 6.7, 2.6)) + aSeed * 43.2);
+              float depthScale = clamp(3.6 / zDepth, 0.32, 2.6);
+              float dprScale = min(uRes.x, uRes.y) / 820.0;
+              float ptSize = aSize * depthScale * max(0.85, dprScale) * (1.0 + uAudio * 0.12);
 
-              gl_PointSize = clamp(ptSize, 1.0, 82.0);
-              vColor = aColor * (0.92 + uDispersion * 0.45 + uAudio * 0.25);
-              float nearFade = smoothstep(0.35, 1.2, zDepth);
-              float farFade = 1.0 - smoothstep(7.5, 12.0, zDepth);
-              vAlpha = twinkle * nearFade * farFade * (aKind > 1.5 ? 0.14 : (aKind > 0.5 ? 0.96 : 0.82));
+              gl_PointSize = clamp(ptSize, 1.0, 110.0);
+              vColor = aColor * (0.95 + uDispersion * 0.22 + uAudio * 0.14);
+
+              float nearFade = smoothstep(0.25, 0.95, zDepth);
+              float farFade = 1.0 - smoothstep(8.2, 12.5, zDepth);
+              float baseA = aKind > 1.5 ? 0.068 : (aKind > 0.5 ? 0.98 : 0.88);
+              vAlpha = twinkle * nearFade * farFade * baseA;
               vKind = aKind;
             }
           `;
@@ -5105,23 +5227,25 @@
 
               float glow = 0.0;
               if (vKind > 1.5) {
-                // 柔和体积感银河星云气团
-                glow = pow(1.0 - d, 2.6);
+                // 真实夏日银河星云薄雾（极柔和，叠出银白/靛蓝/暖褐/浅紫星河云气）
+                glow = pow(1.0 - d, 2.4);
+                gl_FragColor = vec4(vColor, clamp(glow * vAlpha, 0.0, 1.0));
+                return;
               } else if (vKind > 0.5) {
-                // 亮恒星：灼热白心 + 柔和光晕 + 十字星芒
-                float core = exp(-d * d * 18.0);
-                float halo = pow(1.0 - d, 3.0) * 0.55;
-                float spikeX = exp(-abs(uv.y) * 28.0) * exp(-abs(uv.x) * 4.5) * 0.65;
-                float spikeY = exp(-abs(uv.x) * 28.0) * exp(-abs(uv.y) * 4.5) * 0.65;
+                // 夏季大三角级别亮星：炽白星核 + 宝石蓝/暖金晕圈 + 极细光学星芒
+                float core = exp(-d * d * 24.0);
+                float halo = pow(1.0 - d, 3.4) * 0.62;
+                float spikeX = exp(-abs(uv.y) * 36.0) * exp(-abs(uv.x) * 5.2) * 0.48;
+                float spikeY = exp(-abs(uv.x) * 36.0) * exp(-abs(uv.y) * 5.2) * 0.48;
                 glow = core + halo + spikeX + spikeY;
               } else {
-                // 致密银河微尘恒星粒子
-                float core = exp(-d * d * 10.5);
-                float halo = pow(1.0 - d, 2.4) * 0.42;
+                // 真实天文摄影级锐利微星点（高密致密、绝不糊成大圆点）
+                float core = exp(-d * d * 15.0);
+                float halo = pow(1.0 - d, 2.8) * 0.30;
                 glow = core + halo;
               }
 
-              vec3 col = mix(vColor, vec3(1.0, 0.98, 0.99), clamp(glow * 0.52, 0.0, 0.72));
+              vec3 col = mix(vColor, vec3(1.0, 0.99, 1.0), clamp(glow * 0.62, 0.0, 0.82));
               gl_FragColor = vec4(col, clamp(glow * vAlpha, 0.0, 1.0));
             }
           `;
@@ -5130,10 +5254,7 @@
             const sh = gl.createShader(type);
             gl.shaderSource(sh, src);
             gl.compileShader(sh);
-            if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-              console.warn('WebGL shader error:', gl.getShaderInfoLog(sh));
-              return null;
-            }
+            if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) return null;
             return sh;
           }
 
@@ -5148,106 +5269,152 @@
           if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
           glGalProg = prog;
 
-          // 构建 12,000 颗不规则 3D 银河星尘 + 恒星 + 星云气团顶点缓冲
-          const N = 12000;
+          // 22,000 颗夏日银河真实天文级三维粒子
+          const N = 22000;
           glGalCount = N;
-          const stride = 8; // x,y,z, r,g,b, size, seed (kind encoded via separate array or 9 floats)
           const bufData = new Float32Array(N * 9);
 
-          const coreCol = [1.0, 0.88, 0.76];
-          const armCols = [
-            [1.0, 0.48, 0.74],  // 玫瑰星云粉
-            [0.68, 0.42, 1.0],  // 魅紫星河
-            [0.36, 0.66, 1.0],  // 靛蓝新星
-            [0.42, 0.92, 0.96], // 猎户青辉
-            [1.0, 0.78, 0.52]   // 银心鎏金
-          ];
+          // 夏日银河斜跨天际约 22°（左下到右上，贴近实拍夏日银河构图）
+          const bandTiltZ = 0.36;
+          const bandTiltX = 0.14;
+          const ctz = Math.cos(bandTiltZ), stz = Math.sin(bandTiltZ);
+          const ctx = Math.cos(bandTiltX), stx = Math.sin(bandTiltX);
 
-          const tilt = 0.50;
-          const ct = Math.cos(tilt), st = Math.sin(tilt);
+          function gaussRand() {
+            return (Math.random() + Math.random() + Math.random() - 1.5) * 0.82;
+          }
 
           for (let i = 0; i < N; i++) {
             let x, y, z, r, g, b, sz, kind = 0.0;
             const seed = Math.random();
 
-            if (i < 2200) {
-              // 1) 炽热不规则银心核球（2200 颗鎏金暖白微星）
-              const rad = Math.pow(Math.random(), 1.85) * 1.45;
-              const ang = Math.random() * Math.PI * 2;
-              const elev = (Math.random() - 0.5) * 0.62 * (1.0 - rad / 2.2);
-              x = Math.cos(ang) * rad * (1.28 + Math.sin(ang * 2.0) * 0.16);
-              z = Math.sin(ang) * rad * 0.88;
-              y = elev;
-              const mixT = rad / 1.45;
-              r = coreCol[0] * (1 - mixT * 0.12) + 1.0 * mixT * 0.12;
-              g = coreCol[1] * (1 - mixT * 0.34) + 0.58 * mixT * 0.34;
-              b = coreCol[2] * (1 - mixT * 0.18) + 0.82 * mixT * 0.18;
-              sz = 2.2 + Math.random() * 4.4;
-              kind = Math.random() < 0.04 ? 1.0 : 0.0;
-            } else if (i < 9400) {
-              // 2) 4 条不规则扭曲对数旋臂 + 团块状星尘弥散带（7200 颗）
-              const arm = i % 4;
-              const t = Math.pow(Math.random(), 0.76);
-              const rad = 0.65 + t * 5.2;
-              const baseAng = (arm * Math.PI * 2) / 4;
-              const twist = rad * 1.24 + Math.sin(rad * 1.7 + arm * 1.3) * 0.44;
-              // 不规则星团聚散（高斯近似）
-              const gNoise = (Math.random() + Math.random() + Math.random() - 1.5) * (0.42 + t * 1.15);
-              const ang = baseAng + twist + gNoise;
-              const warpY = Math.sin(ang * 1.6 + rad * 0.55) * (0.24 + t * 0.48);
-              const thickY = (Math.random() + Math.random() - 1.0) * (0.26 + t * 1.05);
-              x = Math.cos(ang) * rad;
-              z = Math.sin(ang) * rad;
-              y = warpY + thickY;
+            if (i < 13800) {
+              // 1) 夏日银河主星带（360° 环绕天球的致密银白-浅蓝-暖金微星河 + 暗尘埃裂隙 Great Rift）
+              const lon = Math.random() * Math.PI * 2;
+              // 银心方向（靠近正前方 lon ≈ PI/2）更宽更密更暖
+              const coreFocus = Math.pow(0.5 + 0.5 * Math.sin(lon), 1.6);
+              let lat = gaussRand() * (0.20 + coreFocus * 0.18);
 
-              const cA = armCols[arm % armCols.length];
-              const cB = armCols[(arm + 1) % armCols.length];
-              const blend = Math.min(1.0, t * 0.85 + Math.random() * 0.25);
-              r = cA[0] * (1 - blend) + cB[0] * blend;
-              g = cA[1] * (1 - blend) + cB[1] * blend;
-              b = cA[2] * (1 - blend) + cB[2] * blend;
-              const isSuper = Math.random() < 0.045;
-              kind = isSuper ? 1.0 : 0.0;
-              sz = isSuper ? (7.5 + Math.random() * 9.0) : (1.8 + Math.random() * 4.2);
-            } else if (i < 11550) {
-              // 3) 360° 全景深空星群与不规则星团（2150 颗，旋转任意角度都璀璨）
+              // 不规则暗星云裂隙（Great Rift）：在银河中轴线形成真实的明暗分叉云带！
+              const riftWave = Math.sin(lon * 3.0 + 0.7) * 0.055 + Math.cos(lon * 7.0) * 0.025;
+              const distFromRift = Math.abs(lat - riftWave);
+              if (distFromRift < 0.042 && Math.random() < 0.72) {
+                lat += (lat >= riftWave ? 1 : -1) * (0.05 + Math.random() * 0.09);
+              }
+
+              // 多层景深（2.2 ~ 7.4），旋转时产生震撼的真实纵深视差
+              const rad = 2.4 + Math.random() * 4.8;
+              const cl = Math.cos(lat);
+              x = rad * cl * Math.cos(lon);
+              y = rad * Math.sin(lat);
+              z = rad * cl * Math.sin(lon);
+
+              // 还原参考图夏日银河色彩：银白、冰蓝、银心暖香槟、零星暗粉星云点
+              const tint = Math.random();
+              if (coreFocus > 0.55 && Math.abs(lat) < 0.14 && tint < 0.42) {
+                // 银心暖沙金 / 淡琥珀星云尘埃
+                r = 0.94 + Math.random() * 0.06;
+                g = 0.80 + Math.random() * 0.12;
+                b = 0.72 + Math.random() * 0.14;
+              } else if (tint < 0.55) {
+                // 银蓝 / 冰白致密微星
+                r = 0.72 + Math.random() * 0.24;
+                g = 0.82 + Math.random() * 0.16;
+                b = 0.96 + Math.random() * 0.04;
+              } else if (tint < 0.80) {
+                // 淡紫蓝星河微尘
+                r = 0.78 + Math.random() * 0.16;
+                g = 0.76 + Math.random() * 0.16;
+                b = 0.95 + Math.random() * 0.05;
+              } else if (tint < 0.93) {
+                // 柔和玫瑰紫发射星云点缀（如礁湖/三叶星云）
+                r = 0.88 + Math.random() * 0.12;
+                g = 0.58 + Math.random() * 0.16;
+                b = 0.82 + Math.random() * 0.14;
+              } else {
+                // 暖白微星
+                r = 1.0; g = 0.94; b = 0.86;
+              }
+              sz = 1.15 + Math.pow(Math.random(), 2.4) * 3.1;
+              kind = 0.0;
+            } else if (i < 20800) {
+              // 2) 全天球 360° 繁密深空背景微星（7,000 颗锐利细星，布满夜空每个角落）
               const u = Math.random() * 2 - 1;
               const phi = Math.random() * Math.PI * 2;
-              const rad = 2.0 + Math.random() * 5.6;
+              const rad = 3.2 + Math.random() * 5.2;
               const s = Math.sqrt(Math.max(0, 1 - u * u));
-              x = rad * s * Math.cos(phi) * (0.85 + Math.random() * 0.35);
-              y = rad * u * (0.8 + Math.random() * 0.4);
-              z = rad * s * Math.sin(phi) * (0.85 + Math.random() * 0.35);
-              const c = armCols[Math.floor(Math.random() * armCols.length)];
-              r = 0.65 + c[0] * 0.35;
-              g = 0.65 + c[1] * 0.35;
-              b = 0.72 + c[2] * 0.28;
-              const isSuper = Math.random() < 0.09;
-              kind = isSuper ? 1.0 : 0.0;
-              sz = isSuper ? (8.5 + Math.random() * 10.5) : (1.5 + Math.random() * 3.4);
+              x = rad * s * Math.cos(phi);
+              y = rad * u;
+              z = rad * s * Math.sin(phi);
+
+              const cPick = Math.random();
+              if (cPick < 0.52) { r = 0.78; g = 0.87; b = 1.0; }
+              else if (cPick < 0.82) { r = 0.96; g = 0.96; b = 1.0; }
+              else { r = 1.0; g = 0.88; b = 0.76; }
+              sz = 1.05 + Math.pow(Math.random(), 2.8) * 2.8;
+              kind = 0.0;
+            } else if (i < 21120) {
+              // 3) 320 颗璀璨一等亮星与宝石蓝夏季主星（复刻参考图里最抓眼的蓝色亮星！）
+              const u = Math.random() * 2 - 1;
+              const phi = Math.random() * Math.PI * 2;
+              const rad = 2.6 + Math.random() * 3.8;
+              const s = Math.sqrt(Math.max(0, 1 - u * u));
+              x = rad * s * Math.cos(phi);
+              y = rad * u;
+              z = rad * s * Math.sin(phi);
+
+              const jewel = Math.random();
+              if (jewel < 0.48) {
+                // 织女星/牛郎星风格宝石蓝亮星
+                r = 0.42; g = 0.78; b = 1.0;
+              } else if (jewel < 0.82) {
+                // 纯白微蓝钻星
+                r = 0.88; g = 0.94; b = 1.0;
+              } else {
+                // 暖金亮星
+                r = 1.0; g = 0.86; b = 0.68;
+              }
+              sz = 5.5 + Math.pow(Math.random(), 1.8) * 11.5;
+              kind = 1.0;
             } else {
-              // 4) 450 团柔和体积感 3D 银河星云云团（形成真实的彩色星河光带！）
-              const arm = i % 4;
-              const t = Math.random();
-              const rad = 0.4 + t * 4.4;
-              const ang = (arm * Math.PI * 2) / 4 + rad * 1.2 + (Math.random() - 0.5) * 0.7;
-              x = Math.cos(ang) * rad;
-              z = Math.sin(ang) * rad;
-              y = (Math.random() - 0.5) * 0.85 + Math.sin(ang * 1.5) * 0.3;
-              const c = armCols[i % armCols.length];
-              r = c[0]; g = c[1]; b = c[2];
+              // 4) 880 团极柔和的夏日银河体积星云薄雾（叠出实拍般的乳白-蓝紫-暖褐银河光带）
+              const lon = Math.random() * Math.PI * 2;
+              const coreFocus = Math.pow(0.5 + 0.5 * Math.sin(lon), 1.4);
+              const lat = gaussRand() * (0.14 + coreFocus * 0.14);
+              const rad = 3.2 + Math.random() * 3.4;
+              const cl = Math.cos(lat);
+              x = rad * cl * Math.cos(lon);
+              y = rad * Math.sin(lat);
+              z = rad * cl * Math.sin(lon);
+
+              const cn = Math.random();
+              if (coreFocus > 0.5 && cn < 0.36) {
+                // 银心暖雾（淡香槟褐粉）
+                r = 0.78; g = 0.60; b = 0.56;
+              } else if (cn < 0.72) {
+                // 夏日银河标志性靛蓝-银蓝光雾
+                r = 0.34; g = 0.50; b = 0.88;
+              } else if (cn < 0.90) {
+                // 梦幻紫蓝星云气团
+                r = 0.52; g = 0.42; b = 0.86;
+              } else {
+                // 局部玫瑰粉发射星云
+                r = 0.80; g = 0.42; b = 0.68;
+              }
+              sz = 34.0 + Math.random() * 62.0;
               kind = 2.0;
-              sz = 28.0 + Math.random() * 48.0;
             }
 
-            // 整体倾斜 29° 斜跨深空
-            const ry = y * ct - z * st;
-            const rz = y * st + z * ct;
+            // 整体斜跨倾斜
+            const x1 = x * ctz - y * stz;
+            const y1 = x * stz + y * ctz;
+            const y2 = y1 * ctx - z * stx;
+            const z2 = y1 * stx + z * ctx;
 
             const off = i * 9;
-            bufData[off]     = x;
-            bufData[off + 1] = ry;
-            bufData[off + 2] = rz;
+            bufData[off]     = x1;
+            bufData[off + 1] = y2;
+            bufData[off + 2] = z2;
             bufData[off + 3] = r;
             bufData[off + 4] = g;
             bufData[off + 5] = b;
@@ -5306,7 +5473,7 @@
           webglGalaxyCanvas.height = rh;
         }
         gl.viewport(0, 0, rw, rh);
-        gl.clearColor(0.024, 0.024, 0.068, 1.0);
+        gl.clearColor(0.012, 0.018, 0.044, 1.0);
         gl.clear(gl.COLOR_BUFFER_BIT);
 
         gl.useProgram(glGalProg);
@@ -7746,6 +7913,20 @@
         }
         requestAnimationFrame(drawHeartbeat);
       }
+
+      // 全局按钮柔和星光水波反馈（让每次点击都温润自然，贴合星河主题）
+      document.addEventListener('pointerdown', (e) => {
+        const targetBtn = e.target && e.target.closest
+          ? e.target.closest('button, .chapter-card, .rail-pill, .cinema-next-chapter-btn')
+          : null;
+        if (!targetBtn) return;
+        const rip = document.createElement('span');
+        rip.className = 'btn-soft-ripple';
+        rip.style.left = e.clientX + 'px';
+        rip.style.top = e.clientY + 'px';
+        document.body.appendChild(rip);
+        setTimeout(() => rip.remove(), 650);
+      }, { passive: true });
 
       // 绑定全局章节星轨导航 & 下一章电影字幕按钮
       (function bindChapterBridgeButtons() {
