@@ -808,6 +808,174 @@
       background: rgba(248, 245, 249, 0.85);
       cursor: not-allowed;
     }
+
+    /* === MASTERPIECE EDITION: 撕票动效、火漆信封、魔法图鉴、隐身小窗、单行滑动胶囊 === */
+    @keyframes ticketTearBloom {
+      0% { transform: rotate(-2deg) scale(1); opacity: 1; filter: brightness(1); }
+      35% { transform: rotate(2deg) scale(1.06); opacity: 1; filter: brightness(1.15) drop-shadow(0 0 24px rgba(255,126,149,0.7)); }
+      100% { transform: rotate(-8deg) scale(1.18) translateY(-28px); opacity: 0; filter: brightness(1.3); }
+    }
+    .ticket-polaroid.ticket-tearing {
+      animation: ticketTearBloom 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 火漆印信封容器 */
+    .envelope-stage {
+      width: 100%;
+      max-width: 420px;
+      padding: 36px 26px 30px 26px;
+      border-radius: 24px;
+      background: linear-gradient(155deg, #fffaf6 0%, #fff1f5 55%, #fde8ef 100%);
+      border: 1.5px solid rgba(242, 116, 136, 0.42);
+      box-shadow: 0 28px 72px rgba(32, 18, 36, 0.42), 0 0 42px rgba(255, 143, 163, 0.32), inset 0 1px 0 rgba(255,255,255,0.95);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .envelope-flap-line {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 118px;
+      background: linear-gradient(180deg, rgba(255, 224, 232, 0.55) 0%, rgba(255, 240, 245, 0.08) 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      border-bottom: 1px solid rgba(242, 116, 136, 0.2);
+      pointer-events: none;
+    }
+    @keyframes waxPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 10px 26px rgba(225, 29, 72, 0.38), 0 0 0 0 rgba(242, 116, 136, 0.45); }
+      50% { transform: scale(1.06); box-shadow: 0 14px 32px rgba(225, 29, 72, 0.48), 0 0 0 14px rgba(242, 116, 136, 0); }
+    }
+    .envelope-wax-btn {
+      width: 72px;
+      height: 72px;
+      margin: 28px auto 14px auto;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 226, 232, 0.85);
+      background: radial-gradient(circle at 32% 30%, #ff7e95 0%, #e11d48 68%, #9f1239 100%);
+      color: #fff5f7;
+      font-size: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: waxPulse 2.4s ease-in-out infinite;
+      position: relative;
+      z-index: 2;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+    .envelope-stage.cracking .envelope-wax-btn {
+      transform: scale(1.45) rotate(18deg);
+      opacity: 0;
+    }
+    @keyframes inkLineReveal {
+      0% { opacity: 0; transform: translateY(7px); filter: blur(2px); }
+      100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+    .letter-ink-line {
+      display: block;
+      min-height: 14px;
+      opacity: 0;
+      animation: inkLineReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 首开手势魔法图鉴浮层 */
+    .gesture-guide-card {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.96);
+      z-index: 30;
+      width: min(92vw, 430px);
+      padding: 18px 20px;
+      border-radius: 22px;
+      background: rgba(14, 15, 30, 0.84);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(255, 182, 198, 0.45);
+      box-shadow: 0 28px 68px rgba(0, 0, 0, 0.65), 0 0 36px rgba(255, 126, 149, 0.28);
+      color: #fff5f7;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .gesture-guide-card.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .gesture-guide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 11px;
+    }
+    .gesture-guide-item {
+      padding: 7px 9px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      line-height: 1.35;
+    }
+
+    /* 摄像头隐身模式 & 折叠态 */
+    #gesture-cam-box.cam-privacy #mp-video {
+      opacity: 0.04;
+    }
+    #gesture-cam-box.cam-collapsed .cam-stage-wrap {
+      display: none !important;
+    }
+    #gesture-cam-box.cam-collapsed > div {
+      width: auto !important;
+      padding: 6px 10px !important;
+    }
+    .cam-mini-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-bottom: 4px;
+      font-size: 10px;
+      color: #ffd6e0;
+    }
+    .cam-mini-btn {
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffe4ec;
+      font-size: 10px;
+      line-height: 1.2;
+    }
+
+    /* 底部手势胶囊在 iPad/手机端单行可滑动防遮挡 */
+    .gesture-bar-scroll {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 11px;
+    }
+    @media (max-width: 960px) {
+      .gesture-bar-scroll {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+      }
+      .gesture-bar-scroll::-webkit-scrollbar {
+        display: none;
+      }
+      .gesture-bar-scroll > button {
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+    }
   </style>
 
   <!-- 首屏兜底事件引擎：在 <head> 中立即初始化门禁校验与用户上传曲目自动播放触发 -->
@@ -1125,7 +1293,7 @@
         </span>
       </div>
       <p style="font-size:12px;color:#6b6375;margin-top:4px;">
-        在一起的 <strong id="map-header-days" style="color:var(--coral-deep);">352</strong> 天 · 点亮去过的每一省
+        在一起的 <strong id="map-header-days" style="color:var(--coral-deep);">352</strong> 天 · <span id="map-total-km" style="color:var(--coral-deep);font-weight:700;">✈️ 累计跨越 0 km</span>
       </p>
 
       <div style="margin-top:10px;display:flex;gap:6px;">
@@ -1447,26 +1615,53 @@
       <span>返回主页</span>
     </button>
 
-    <!-- 右下角摄像头镜像小画中画 -->
+    <!-- 首开手势魔法图鉴浮层 -->
+    <div id="gesture-guide-card" class="gesture-guide-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <span style="font-size:14px;font-weight:800;color:#ffd6e0;">🪄 星河手势魔法图鉴</span>
+        <button id="btn-close-gesture-guide" type="button" class="cam-mini-btn">知道了 ✕</button>
+      </div>
+      <div class="gesture-guide-grid">
+        <div class="gesture-guide-item"><strong>✊ 握拳</strong><br>召唤 3D 爱心星球 + 声波语音</div>
+        <div class="gesture-guide-item"><strong>🖐️ 张掌 / 推拉</strong><br>漫天星河 · 移动转视角 · 远近缩放</div>
+        <div class="gesture-guide-item"><strong>☝️ 食指</strong><br>365 days · 隔空挥动画星光</div>
+        <div class="gesture-guide-item"><strong>✌️ 比耶</strong><br>you &amp; me 浪漫星尘字</div>
+        <div class="gesture-guide-item"><strong>👌 捏合</strong><br>抽取星河回忆特写照片</div>
+        <div class="gesture-guide-item"><strong>👋 左右挥手</strong><br>特写翻页 / 掀起星尘旋风</div>
+        <div class="gesture-guide-item"><strong>🤟 比 ILY</strong><br>I ♥ U Gloria 隐藏烟花彩蛋</div>
+        <div class="gesture-guide-item"><strong>🫶 双手比心</strong><br>流星雨 + 拆开一周年手写信</div>
+      </div>
+    </div>
+
+    <!-- 右下角摄像头镜像小画中画（支持隐身只留骨架 & 一键折叠） -->
     <div id="gesture-cam-box" style="position: fixed; bottom: 98px; right: 16px; z-index: 22; display: none;">
-      <div style="width:164px;border-radius:18px;overflow:hidden;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.25);padding:5px;box-shadow:0 16px 36px rgba(0,0,0,0.45);">
-        <div style="position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#000;">
-          <video id="mp-video" autoplay="" playsinline="true" webkit-playsinline="true" muted="" style="width:100%;height:100%;object-fit:cover;transform:scaleX(-1);"></video>
-          <canvas id="mp-overlay" style="position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1);pointer-events:none;" width="640" height="480"></canvas>
+      <div style="width:176px;border-radius:18px;overflow:hidden;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.25);padding:6px;box-shadow:0 16px 36px rgba(0,0,0,0.45);">
+        <div class="cam-mini-toolbar">
+          <span id="cam-mini-title" style="font-weight:700;">✨ 手势识别</span>
+          <div style="display:flex;gap:4px;">
+            <button id="btn-cam-guide" type="button" class="cam-mini-btn" title="手势图鉴">?</button>
+            <button id="btn-cam-privacy" type="button" class="cam-mini-btn" title="隐身模式：只显示骨架">🙈</button>
+            <button id="btn-cam-collapse" type="button" class="cam-mini-btn" title="折叠/展开">➖</button>
+          </div>
+        </div>
+        <div class="cam-stage-wrap" style="position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#080914;">
+          <video id="mp-video" autoplay="" playsinline="true" webkit-playsinline="true" muted="" style="width:100%;height:100%;object-fit:cover;transform:scaleX(-1);transition:opacity 0.25s;"></video>
+          <canvas id="mp-overlay" style="position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1);pointer-events:none;" width="320" height="240"></canvas>
           <div id="mp-gesture-readout" style="position:absolute;bottom:4px;left:4px;right:4px;text-align:center;font-size:10px;background:rgba(0,0,0,0.75);color:#ffd6e0;border-radius:999px;padding:2px 6px;">请将手掌放入镜头 ✨</div>
         </div>
       </div>
     </div>
 
-    <!-- 底部手势胶囊交互栏 -->
-    <div style="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:22;width:96%;max-width:860px;">
-      <div style="background:rgba(18,20,34,0.88);border:1px solid rgba(255,255,255,0.16);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:20px;padding:9px 12px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,0.45);">
-        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;font-size:11px;">
-          <button id="btn-mode-one" type="button" style="padding: 6px 11px; border-radius: 999px; border: medium; background: rgba(255, 255, 255, 0.09); color: rgb(226, 232, 240); font-weight: 600;">☝️ 1根手指(365 days)</button>
-          <button id="btn-mode-peace" type="button" style="padding: 6px 11px; border-radius: 999px; border: medium; background: rgba(255, 255, 255, 0.09); color: rgb(226, 232, 240); font-weight: 600;">✌️ 2根手指(you &amp; me)</button>
-          <button id="btn-mode-fist" type="button" style="padding: 6px 11px; border-radius: 999px; border: medium; background: rgba(255, 255, 255, 0.09); color: rgb(226, 232, 240); font-weight: 700;">✊ 握拳(爱心粒子照片墙)</button>
-          <button id="btn-mode-open" type="button" style="padding: 6px 11px; border-radius: 999px; border: medium; background: rgb(242, 116, 136); color: rgb(255, 255, 255); font-weight: 600;">🖐️ 张开手掌(漫天星河)</button>
-          <button id="btn-mode-pinch" type="button" style="padding:6px 11px;border-radius:999px;border:none;background:rgba(255,255,255,0.09);color:#ffd6e0;font-weight:600;">👌 捏合/点击(特写照片)</button>
+    <!-- 底部手势胶囊交互栏（iPad/手机单行可横向滑动防遮挡） -->
+    <div style="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:22;width:96%;max-width:940px;">
+      <div style="background:rgba(18,20,34,0.88);border:1px solid rgba(255,255,255,0.16);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:20px;padding:8px 12px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,0.45);">
+        <div class="gesture-bar-scroll">
+          <button id="btn-mode-one" type="button" style="padding: 6px 11px; border-radius: 999px; border: medium; background: rgba(255, 255, 255, 0.09); color: rgb(226, 232, 240); font-weight: 600;">☝️ 365 days</button>
+          <button id="btn-mode-peace" type="button" style="padding: 6px 11px; border-radius: 999px; border: medium; background: rgba(255, 255, 255, 0.09); color: rgb(226, 232, 240); font-weight: 600;">✌️ you &amp; me</button>
+          <button id="btn-mode-fist" type="button" style="padding: 6px 11px; border-radius: 999px; border: medium; background: rgba(255, 255, 255, 0.09); color: rgb(226, 232, 240); font-weight: 700;">✊ 爱心星球</button>
+          <button id="btn-mode-open" type="button" style="padding: 6px 11px; border-radius: 999px; border: medium; background: rgb(242, 116, 136); color: rgb(255, 255, 255); font-weight: 600;">🖐️ 漫天星河</button>
+          <button id="btn-mode-ily" type="button" style="padding: 6px 11px; border-radius: 999px; border: medium; background: rgba(255, 255, 255, 0.09); color: #ffe28a; font-weight: 700;">🤟 I ♥ U</button>
+          <button id="btn-mode-pinch" type="button" style="padding:6px 11px;border-radius:999px;border:none;background:rgba(255,255,255,0.09);color:#ffd6e0;font-weight:600;">👌 特写照片</button>
           <button id="btn-toggle-cam" type="button" class="pill-btn-dark" style="padding:5px 11px;font-size:11px;margin-left:2px;">
             <span>📷</span>
             <span id="toggle-cam-label">开启摄像头</span>
@@ -1609,6 +1804,16 @@
        MODAL B: 通关一周年手写信弹窗
        ========================================================================= -->
   <div id="handwritten-letter-modal" class="modal-backdrop">
+    <!-- 火漆印信封封口阶段 -->
+    <div id="letter-envelope-stage" class="envelope-stage animate-pop" style="display:none;">
+      <div class="envelope-flap-line"></div>
+      <button id="btn-env-close" type="button" style="position:absolute;top:12px;right:12px;z-index:4;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.85);border:1px solid #f5b5c2;color:var(--coral-deep);font-size:12px;">✕</button>
+      <p style="font-size:11px;font-weight:700;letter-spacing:0.16em;color:#b88a9a;margin-top:10px;position:relative;z-index:2;">TO MY DEAREST GLORIA</p>
+      <h3 class="title-cute" style="font-size:21px;font-weight:800;margin-top:6px;position:relative;z-index:2;">💌 一周年专属手写信</h3>
+      <button id="btn-crack-wax-seal" type="button" class="envelope-wax-btn" aria-label="轻点拆开火漆印">♥</button>
+      <p style="font-size:12px;color:#7c6d80;font-weight:600;position:relative;z-index:2;">轻点红心火漆印，拆开信封 ✨</p>
+    </div>
+
     <div id="letter-paper-card" class="letter-paper animate-pop">
       <div style="padding:16px 22px 14px 22px;border-bottom:1.5px dashed #f5b5c2;display:flex;align-items:center;justify-content:space-between;background:rgba(255,245,247,0.88);">
         <div style="display:flex;align-items:center;gap:12px;">
@@ -2117,6 +2322,8 @@
 
         const card = $('gate-glass-card');
         if (card) card.classList.add('unlock-blooming');
+        const ticket = document.querySelector('#view-gate .ticket-polaroid');
+        if (ticket) ticket.classList.add('ticket-tearing');
         const musicBoxEl = $('mini-music-box');
         if (musicBoxEl) musicBoxEl.classList.remove('hidden');
 
@@ -2127,6 +2334,7 @@
 
         setTimeout(() => {
           if (card) card.classList.remove('unlock-blooming');
+          if (ticket) ticket.classList.remove('ticket-tearing');
           navigateTo('hub');
           if (customTracks.length > 0) {
             showToast(`✨ 欢迎回家，Xx & Gloria！正在播放《${customTracks[activeTrackIdx].name}》`);
@@ -2319,6 +2527,7 @@
             bgmAudioEl.src = track.objectUrl;
           }
           bgmAudioEl.volume = isBgmDucking ? 0.16 : 0.85;
+          ensureAudioAnalyser(bgmAudioEl);
           bgmAudioEl.play().then(() => {
             isMusicPlaying = true;
             updateMusicBoxUI();
@@ -2472,11 +2681,44 @@
         return set;
       }
 
+      function calcRouteDistanceKm(cities) {
+        if (!Array.isArray(cities) || cities.length < 2) return 0;
+        const toRad = d => d * Math.PI / 180;
+        let total = 0;
+        for (let i = 0; i < cities.length - 1; i++) {
+          const a = cities[i], b = cities[i + 1];
+          const dLat = toRad(b.lat - a.lat);
+          const dLon = toRad(b.lon - a.lon);
+          const s = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLon / 2) ** 2;
+          total += 6371 * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
+        }
+        return Math.round(total);
+      }
+
+      const mapFireworks = [];
+      function spawnMapCityFirework(lon, lat) {
+        const colors = ['#ff7e95', '#ffd6a5', '#ffb3c6', '#c4b5fd', '#ffffff'];
+        for (let i = 0; i < 24; i++) {
+          const ang = (i / 24) * Math.PI * 2 + Math.random() * 0.2;
+          const spd = 1.2 + Math.random() * 2.8;
+          mapFireworks.push({
+            lon, lat,
+            ox: 0, oy: 0,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 1.0,
+            color: colors[i % colors.length]
+          });
+        }
+      }
+
       function updateMapStats() {
         const litSet = getLitProvinceSet();
         const litCities = cityMemories.filter(c => c.lit).length;
         $('map-lit-provinces').textContent = litSet.size;
         $('map-lit-counter').textContent = litCities;
+        const kmEl = $('map-total-km');
+        if (kmEl) kmEl.textContent = `✈️ 累计跨越 ${calcRouteDistanceKm(cityMemories).toLocaleString()} km`;
         const pct = cityMemories.length > 0 ? Math.round((litCities / cityMemories.length) * 100) : 100;
         $('route-progress-bar').style.width = pct + '%';
       }
@@ -2627,6 +2869,57 @@
 
         // 渲染城市坐标爱心图钉
         projectedCityMarkers = [];
+        // 航线飞行小星星（沿 15 城时间轴发光巡航）
+        if (cityMemories.length >= 2) {
+          const segCount = cityMemories.length - 1;
+          const flyPos = isAutoplayRunning
+            ? Math.min(segCount - 0.001, Math.max(0, autoplayCityIdx - 1 + ((mapAnimTime * 0.6) % 1)))
+            : ((mapAnimTime * 0.32) % segCount);
+          const sIdx = Math.floor(flyPos);
+          const tFrac = flyPos - sIdx;
+          const cA = cityMemories[sIdx], cB = cityMemories[Math.min(segCount, sIdx + 1)];
+          const pA = projectGeo3D(cA.lon, cA.lat, 8);
+          const pB = projectGeo3D(cB.lon, cB.lat, 8);
+          const midX = (pA.x + pB.x) * 0.5;
+          const midY = (pA.y + pB.y) * 0.5 - Math.min(48, Math.hypot(pB.x - pA.x, pB.y - pA.y) * 0.22);
+          const omt = 1 - tFrac;
+          const fx = omt * omt * pA.x + 2 * omt * tFrac * midX + tFrac * tFrac * pB.x;
+          const fy = omt * omt * pA.y + 2 * omt * tFrac * midY + tFrac * tFrac * pB.y;
+          mapCtx.save();
+          const fg = mapCtx.createRadialGradient(fx, fy, 1, fx, fy, 14);
+          fg.addColorStop(0, 'rgba(255,255,255,0.98)');
+          fg.addColorStop(0.4, 'rgba(255,126,149,0.75)');
+          fg.addColorStop(1, 'rgba(255,126,149,0)');
+          mapCtx.fillStyle = fg;
+          mapCtx.beginPath();
+          mapCtx.arc(fx, fy, 14, 0, Math.PI * 2);
+          mapCtx.fill();
+          mapCtx.font = '13px sans-serif';
+          mapCtx.textAlign = 'center';
+          mapCtx.textBaseline = 'middle';
+          mapCtx.fillText('✦', fx, fy);
+          mapCtx.restore();
+        }
+
+        // 城市点亮迷你烟花
+        for (let i = mapFireworks.length - 1; i >= 0; i--) {
+          const fw = mapFireworks[i];
+          fw.ox += fw.vx;
+          fw.oy += fw.vy;
+          fw.vx *= 0.94;
+          fw.vy *= 0.94;
+          fw.life -= 0.025;
+          if (fw.life <= 0) { mapFireworks.splice(i, 1); continue; }
+          const baseP = projectGeo3D(fw.lon, fw.lat, 12);
+          mapCtx.save();
+          mapCtx.globalAlpha = fw.life;
+          mapCtx.fillStyle = fw.color;
+          mapCtx.beginPath();
+          mapCtx.arc(baseP.x + fw.ox, baseP.y + fw.oy, 2.4 * fw.life + 0.8, 0, Math.PI * 2);
+          mapCtx.fill();
+          mapCtx.restore();
+        }
+
         cityMemories.forEach((city, idx) => {
           const p = projectGeo3D(city.lon, city.lat, 0.55);
           const isCurrentTour = isAutoplayRunning && idx === autoplayCityIdx;
@@ -2733,6 +3026,24 @@
       let photoPreloadStarted = false;
       let autoplaySlideToken = 0;
 
+      // 浏览器 Cache Storage 持久化缓存（二次访问 0.2s 瞬开，无需重下图片与音频）
+      const MEDIA_CACHE_NAME = 'xx-gloria-media-v1';
+      async function cachedMediaFetch(url) {
+        if (typeof caches !== 'undefined' && window.isSecureContext) {
+          try {
+            const cache = await caches.open(MEDIA_CACHE_NAME);
+            const hit = await cache.match(url);
+            if (hit && hit.ok) return hit;
+            const netResp = await fetch(url, { cache: 'force-cache' });
+            if (netResp && netResp.ok) {
+              cache.put(url, netResp.clone()).catch(() => {});
+            }
+            return netResp;
+          } catch (e) {}
+        }
+        return fetch(url, { cache: 'force-cache' });
+      }
+
       const photoBlobUrlMap = new Map(); // original url -> blob: ObjectURL (常驻内存零网络二次校验)
 
       function getFastPhotoUrl(url) {
@@ -2750,7 +3061,7 @@
           // 优先通过 fetch 拉成 Blob ObjectURL 常驻内存，彻底避免 Safari 切换城市时重复向 GitHub 发起网络校验
           if (!url.startsWith('data:') && !url.startsWith('blob:')) {
             try {
-              const resp = await fetch(url, { cache: 'force-cache' });
+              const resp = await cachedMediaFetch(url);
               if (resp.ok) {
                 const blob = await resp.blob();
                 const objUrl = URL.createObjectURL(blob);
@@ -2866,6 +3177,7 @@
         updateMapStats();
         renderRouteTimeline();
         focusCameraOnCity(idx, 1.42);
+        spawnMapCityFirework(city.lon, city.lat);
 
         const track = $('route-timeline-track');
         if (track && track.children[idx]) {
@@ -3185,15 +3497,49 @@
         return safeLSGet('xx_gloria_anniversary_letter', DEFAULT_HANDWRITTEN_LETTER);
       }
 
+      function renderLetterWithInkReveal(text) {
+        const container = $('letter-body-display');
+        container.innerHTML = '';
+        const lines = String(text || '').split('\n');
+        lines.forEach((line, idx) => {
+          const span = document.createElement('span');
+          span.className = 'letter-ink-line';
+          span.style.animationDelay = `${Math.min(idx * 0.22, 3.6)}s`;
+          span.textContent = line || ' ';
+          container.appendChild(span);
+        });
+      }
+
+      function revealLetterPaperFromEnvelope() {
+        const env = $('letter-envelope-stage');
+        const paper = $('letter-paper-card');
+        if (!env || !paper) return;
+        env.classList.add('cracking');
+        setTimeout(() => {
+          env.style.display = 'none';
+          env.classList.remove('cracking');
+          paper.style.display = 'flex';
+          renderLetterWithInkReveal(getHandwrittenLetterText());
+        }, 360);
+      }
+
       function openHandwrittenLetterModal() {
         $('all-lit-celebration').classList.remove('open');
         const text = getHandwrittenLetterText();
-        $('letter-body-display').textContent = text;
         $('letter-edit-textarea').value = text;
         $('letter-read-view').style.display = 'block';
         $('letter-edit-view').style.display = 'none';
         $('letter-edit-actions').style.display = 'none';
         if (!isPureGiftMode) $('btn-letter-edit-toggle').style.display = 'inline-block';
+
+        const env = $('letter-envelope-stage');
+        const paper = $('letter-paper-card');
+        if (env && paper) {
+          env.style.display = 'block';
+          paper.style.display = 'none';
+        } else {
+          renderLetterWithInkReveal(text);
+        }
         $('handwritten-letter-modal').classList.add('open');
       }
 
@@ -3308,6 +3654,7 @@
           $('voice-playing-pill').style.display = 'inline-flex';
           voiceAudioPlayer.onended = () => { stopVoiceGiftPlayback(); };
           voiceAudioPlayer.onerror = () => { stopVoiceGiftPlayback(); };
+          ensureAudioAnalyser(voiceAudioPlayer);
           voiceAudioPlayer.play().catch(() => { stopVoiceGiftPlayback(); showToast('🎙️ 请点一下屏幕，再握拳播放语音'); });
         } catch (e) { stopVoiceGiftPlayback(); }
       }
@@ -3390,7 +3737,86 @@
 
       let textTargetsOne = [];
       let textTargetsPeace = [];
+      let textTargetsIly = [];
       let heart3DTargets = [];
+      let handZoomScale = 1.0;
+      let targetHandZoomScale = 1.0;
+      const airDrawTrail = [];
+      const cosmicFireworks = [];
+
+      // Web Audio API 实时声波共振（BGM 与专属语音均驱动 3D 爱心真实律动）
+      let sharedAudioCtx = null;
+      let sharedAnalyser = null;
+      let audioFreqBuf = null;
+      const audioSourceConnected = new WeakSet();
+
+      function ensureAudioAnalyser(audioEl) {
+        if (!audioEl || audioSourceConnected.has(audioEl)) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!sharedAudioCtx) {
+            sharedAudioCtx = new AC();
+            sharedAnalyser = sharedAudioCtx.createAnalyser();
+            sharedAnalyser.fftSize = 128;
+            sharedAnalyser.smoothingTimeConstant = 0.78;
+            sharedAnalyser.connect(sharedAudioCtx.destination);
+            audioFreqBuf = new Uint8Array(sharedAnalyser.frequencyBinCount);
+          }
+          if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume().catch(() => {});
+          const srcNode = sharedAudioCtx.createMediaElementSource(audioEl);
+          srcNode.connect(sharedAnalyser);
+          audioSourceConnected.add(audioEl);
+        } catch (e) {}
+      }
+
+      function getLiveAudioEnergy() {
+        if (!sharedAnalyser || !audioFreqBuf || (!isMusicPlaying && !isVoicePlayingNow)) return 0;
+        try {
+          sharedAnalyser.getByteFrequencyData(audioFreqBuf);
+          let sum = 0;
+          const bins = Math.min(24, audioFreqBuf.length);
+          for (let i = 0; i < bins; i++) sum += audioFreqBuf[i];
+          return (sum / (bins * 255));
+        } catch (e) { return 0; }
+      }
+
+      function spawnCosmicFireworkBurst(x, y, count) {
+        const total = count || 36;
+        for (let i = 0; i < total; i++) {
+          const ang = (i / total) * Math.PI * 2 + Math.random() * 0.2;
+          const spd = 2.2 + Math.random() * 5.8;
+          cosmicFireworks.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 1.0,
+            decay: 0.014 + Math.random() * 0.015,
+            size: 7 + Math.random() * 9,
+            sprite: PALETTE_SPRITES[i % PALETTE_SPRITES.length]
+          });
+        }
+        if (cosmicFireworks.length > 260) cosmicFireworks.splice(0, cosmicFireworks.length - 260);
+      }
+
+      function triggerMeteorShowerCelebration() {
+        const w = window.innerWidth, h = window.innerHeight;
+        for (let i = 0; i < 10; i++) {
+          setTimeout(() => {
+            shootingStars.push({
+              x: Math.random() * w * 0.75,
+              y: Math.random() * h * 0.35,
+              vx: 7 + Math.random() * 6,
+              vy: 2.8 + Math.random() * 3,
+              len: 75 + Math.random() * 80,
+              life: 1.0
+            });
+          }, i * 160);
+        }
+        spawnCosmicFireworkBurst(w * 0.35, h * 0.35, 34);
+        spawnCosmicFireworkBurst(w * 0.65, h * 0.38, 34);
+        spawnModeRipple('#ffd6a5');
+      }
 
       const spriteMap = {};
       function getGlowSprite(colorKey, rgbaCore, rgbaMid, withFlare) {
@@ -3539,6 +3965,7 @@
         heart3DTargets = generate3DHeartVolumePoints(STAR_COUNT);
         textTargetsOne = sampleTextMatrix('365 days', STAR_COUNT);
         textTargetsPeace = sampleTextMatrix('you & me', STAR_COUNT);
+        textTargetsIly = sampleTextMatrix('I ♥ U Gloria', STAR_COUNT);
 
         universeParticles = [];
         for (let i = 0; i < STAR_COUNT; i++) {
@@ -3729,7 +4156,8 @@
           one: 'btn-mode-one',
           peace: 'btn-mode-peace',
           fist: 'btn-mode-fist',
-          open: 'btn-mode-open'
+          open: 'btn-mode-open',
+          ily: 'btn-mode-ily'
         };
         Object.keys(btnMap).forEach(k => {
           const btn = $(btnMap[k]);
@@ -3764,6 +4192,14 @@
           if (layer) layer.style.display = 'none';
           closePhotoCloseupOverlay(true);
           stopVoiceGiftPlayback();
+        } else if (mode === 'ily') {
+          subEl.textContent = '🤟 I ♥ U Gloria · 专属隐藏烟花已为你绽放';
+          if (layer) layer.style.display = 'none';
+          closePhotoCloseupOverlay(true);
+          stopVoiceGiftPlayback();
+          spawnCosmicFireworkBurst(window.innerWidth * 0.5, window.innerHeight * 0.42, 48);
+          setTimeout(() => spawnCosmicFireworkBurst(window.innerWidth * 0.3, window.innerHeight * 0.36, 30), 260);
+          setTimeout(() => spawnCosmicFireworkBurst(window.innerWidth * 0.7, window.innerHeight * 0.36, 30), 480);
         }
 
         const rippleColors = { fist: '#ff7e95', open: '#a5b4fc', one: '#ffd6a5', peace: '#e0b3ff' };
@@ -3795,7 +4231,10 @@
         const beatPhase = (now * 1.15) % 1;
         const lub = Math.exp(-Math.pow((beatPhase - 0.14) / 0.055, 2)) * 0.085;
         const dub = Math.exp(-Math.pow((beatPhase - 0.30) / 0.065, 2)) * 0.052;
-        const heartBeatScale = universeMode === 'fist' ? (1.0 + lub + dub) : 1.0;
+        const liveEnergy = getLiveAudioEnergy();
+        const audioPulse = isVoicePlayingNow ? (liveEnergy * 0.26) : (liveEnergy * 0.11);
+        const heartBeatScale = universeMode === 'fist' ? (1.0 + lub + dub + audioPulse) : (1.0 + audioPulse * 0.45);
+        handZoomScale += (targetHandZoomScale - handZoomScale) * 0.08;
 
         const nebRadius = Math.max(w, h) * (0.48 + (heartBeatScale - 1) * 0.6);
         const nebGrad = ptCtx.createRadialGradient(cx, cy, 8, cx, cy, nebRadius);
@@ -3868,7 +4307,7 @@
           planetPitchX += (desiredPitch - planetPitchX) * 0.07;
         }
 
-        const baseRadius = Math.min(w, h) * (w < 768 ? 0.34 : 0.31);
+        const baseRadius = Math.min(w, h) * (w < 768 ? 0.34 : 0.31) * ((universeMode === 'fist' || universeMode === 'open') ? handZoomScale : 1.0);
         const cosY = Math.cos(planetAngleY), sinY = Math.sin(planetAngleY);
         const cosX = Math.cos(planetPitchX), sinX = Math.sin(planetPitchX);
         const fov = 680;
@@ -3910,8 +4349,8 @@
             tx = rx;
             ty = gy * cosX - rz * sinX;
             tz = gy * sinX + rz * cosX;
-          } else if (universeMode === 'one' || universeMode === 'peace') {
-            const arr = universeMode === 'one' ? textTargetsOne : textTargetsPeace;
+          } else if (universeMode === 'one' || universeMode === 'peace' || universeMode === 'ily') {
+            const arr = universeMode === 'one' ? textTargetsOne : (universeMode === 'peace' ? textTargetsPeace : textTargetsIly);
             const tPt = arr[i % arr.length];
             const spanW = Math.min(w * 0.42, 340);
             const spanH = spanW * 0.34;
@@ -3980,6 +4419,41 @@
           const sz = sp.size * (0.5 + sp.life * 0.7);
           ptCtx.drawImage(sp.sprite, sp.x - sz * 0.5, sp.y - sz * 0.5, sz, sz);
         }
+        // 食指隔空画星光轨迹
+        if (airDrawTrail.length > 1) {
+          for (let i = airDrawTrail.length - 1; i >= 0; i--) {
+            airDrawTrail[i].life -= 0.016;
+            if (airDrawTrail[i].life <= 0) airDrawTrail.splice(i, 1);
+          }
+          for (let i = 1; i < airDrawTrail.length; i++) {
+            const p0 = airDrawTrail[i - 1], p1 = airDrawTrail[i];
+            if (Math.hypot(p1.x - p0.x, p1.y - p0.y) > 120) continue;
+            ptCtx.globalAlpha = Math.max(0, p1.life * 0.85);
+            ptCtx.strokeStyle = '#ffe28a';
+            ptCtx.lineWidth = 2.5 + p1.life * 4.5;
+            ptCtx.lineCap = 'round';
+            ptCtx.beginPath();
+            ptCtx.moveTo(p0.x, p0.y);
+            ptCtx.lineTo(p1.x, p1.y);
+            ptCtx.stroke();
+          }
+        }
+
+        // 宇宙烟花粒子
+        for (let i = cosmicFireworks.length - 1; i >= 0; i--) {
+          const fw = cosmicFireworks[i];
+          fw.x += fw.vx;
+          fw.y += fw.vy;
+          fw.vy += 0.045;
+          fw.vx *= 0.97;
+          fw.vy *= 0.97;
+          fw.life -= fw.decay;
+          if (fw.life <= 0) { cosmicFireworks.splice(i, 1); continue; }
+          ptCtx.globalAlpha = fw.life;
+          const sz = fw.size * (0.45 + fw.life * 0.75);
+          ptCtx.drawImage(fw.sprite, fw.x - sz * 0.5, fw.y - sz * 0.5, sz, sz);
+        }
+
         ptCtx.globalAlpha = 1;
         ptCtx.globalCompositeOperation = 'source-over';
 
@@ -4143,7 +4617,7 @@
         });
         // 统一使用 Lite 模型（体积小 3 倍、秒级初始化），配合宽高比修正 + PIP/DIP 关节角度 + 5 帧滑动窗口依然高度精准
         inst.setOptions({
-          maxNumHands: 1,
+          maxNumHands: 2,
           modelComplexity: 0,
           minDetectionConfidence: 0.5,
           minTrackingConfidence: 0.42
@@ -4176,23 +4650,68 @@
           octx.clearRect(0, 0, overlay.width, overlay.height);
 
           if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
-            const lm = results.multiHandLandmarks[0];
-            drawHandSkeleton(octx, lm, overlay.width, overlay.height);
+            const handsList = results.multiHandLandmarks;
+            handsList.forEach(h => drawHandSkeleton(octx, h, overlay.width, overlay.height));
 
-            // 隔空驭星：手掌中心位移平滑引导 3D 宇宙旋转与俯仰
+            const nowMs = performance.now();
+            const ar = vw / vh;
+
+            // 1) 🫶 双手比心终极彩蛋：流星雨 + 拆开一周年手写信
+            if (handsList.length >= 2 && isTwoHandHeartGesture(handsList, ar)) {
+              if (camBox) camBox.classList.add('gesture-locked');
+              readout.textContent = '🫶 双手比心 · 终极彩蛋！';
+              hideGestureGuideOverlay();
+              if (nowMs - lastTwoHandHeartTs > 6000) {
+                lastTwoHandHeartTs = nowMs;
+                triggerMeteorShowerCelebration();
+                showToast('🫶 双手比心解锁终极彩蛋：流星雨 & 一周年手写信 ✨');
+                setTimeout(() => openHandwrittenLetterModal(), 900);
+              }
+              return;
+            }
+
+            const lm = handsList[0];
+            const palmCenter = lm[9];
+
+            // 2) 👋 动态左右挥手检测（特写翻页 / 星尘旋风）
+            handSwipeHistory.push({ x: palmCenter.x, t: nowMs });
+            handSwipeHistory = handSwipeHistory.filter(p => nowMs - p.t <= 320);
+            if (handSwipeHistory.length >= 3 && nowMs - lastSwipeTriggerTs > 850) {
+              const first = handSwipeHistory[0];
+              const dx = palmCenter.x - first.x; // 镜像画面：dx < 0 对应现实向右挥
+              if (Math.abs(dx) > 0.24) {
+                lastSwipeTriggerTs = nowMs;
+                handSwipeHistory = [];
+                hideGestureGuideOverlay();
+                if (isCloseupOpen) {
+                  const step = dx < 0 ? 1 : -1;
+                  openPhotoCloseupOverlay(closeupMemoryIndex + step);
+                  readout.textContent = step > 0 ? '👋 右挥 · 下一张回忆' : '👋 左挥 · 上一张回忆';
+                  showToast(step > 0 ? '👋 隔空挥手：切换下一张回忆 ✨' : '👋 隔空挥手：回到上一张回忆 ✨');
+                } else {
+                  handSteerVelY = (dx < 0 ? 1 : -1) * 0.14;
+                  spawnCosmicFireworkBurst(window.innerWidth * 0.5, window.innerHeight * 0.5, 26);
+                  readout.textContent = '👋 星尘旋风！';
+                }
+              }
+            }
+
+            // 3) 隔空驭星：手掌水平/垂直引导视角 + 掌心远近推拉缩放 3D 镜头
             if (universeMode === 'fist' || universeMode === 'open') {
-              const palmCenter = lm[9];
               const dxFromCenter = (0.5 - palmCenter.x);
               const dyFromCenter = (palmCenter.y - 0.5);
               if (Math.abs(dxFromCenter) > 0.08) {
                 handSteerVelY = dxFromCenter * 0.045;
               }
               handSteerPitchX = Math.max(-0.55, Math.min(0.65, 0.14 + dyFromCenter * 0.85));
+              const palmSpan = Math.hypot((lm[0].x - lm[9].x) * ar, lm[0].y - lm[9].y);
+              targetHandZoomScale = Math.max(0.78, Math.min(1.42, 0.68 + palmSpan * 2.15));
             } else {
               handSteerPitchX = null;
+              targetHandZoomScale = 1.0;
             }
 
-            const rawGesture = classifyHandGesture(lm, vw / vh);
+            const rawGesture = classifyHandGesture(lm, ar);
             const isInterruptingVoice = (rawGesture && rawGesture !== 'fist' && isVoicePlayingNow);
             const stableGesture = getStableGestureFromHistory(
               rawGesture,
@@ -4200,12 +4719,22 @@
               isInterruptingVoice ? 7 : 5
             );
 
+            // 4) ☝️ 食指隔空画星光（在 365 days 模式下追踪食指指尖拖出星尘光轨）
+            if (stableGesture === 'one' || (universeMode === 'one' && rawGesture === 'one')) {
+              const sx = (1 - lm[8].x) * window.innerWidth;
+              const sy = lm[8].y * window.innerHeight;
+              airDrawTrail.push({ x: sx, y: sy, life: 1.0 });
+              if (airDrawTrail.length > 65) airDrawTrail.shift();
+              if (Math.random() < 0.5) spawnTouchSparks(sx, sy, 1);
+            }
+
             if (!stableGesture) {
               if (camBox) camBox.classList.remove('gesture-locked');
-              readout.textContent = '✨ 已捕捉手掌 · 移动手掌可转动星河';
+              readout.textContent = '✨ 已捕捉手掌 · 移动转视角 / 远近缩放';
               return;
             }
 
+            hideGestureGuideOverlay();
             if (camBox) camBox.classList.add('gesture-locked');
             if (stableGesture === 'fist' && lastGesture !== 'fist' && universeMode === 'fist') {
               playVoiceGiftIfAvailable();
@@ -4213,7 +4742,7 @@
             lastGesture = stableGesture;
 
             if (stableGesture === 'one') {
-              readout.textContent = '☝️ 365 days';
+              readout.textContent = '☝️ 365 days · 隔空画星光';
               if (universeMode !== 'one') setUniverse3DMode('one', false);
             } else if (stableGesture === 'peace') {
               readout.textContent = '✌️ you & me';
@@ -4224,13 +4753,18 @@
             } else if (stableGesture === 'open') {
               readout.textContent = '🖐️ 漫天星河';
               if (universeMode !== 'open') setUniverse3DMode('open', false);
+            } else if (stableGesture === 'ily') {
+              readout.textContent = '🤟 I ♥ U Gloria';
+              if (universeMode !== 'ily') setUniverse3DMode('ily', false);
             } else if (stableGesture === 'pinch') {
               readout.textContent = '👌 捏合特写回忆';
               triggerPinchPhotoCloseup();
             }
           } else {
             gestureHistory = [];
+            handSwipeHistory = [];
             handSteerPitchX = null;
+            targetHandZoomScale = 1.0;
             lastGesture = pendingGesture = null;
             if (camBox) camBox.classList.remove('gesture-locked');
             readout.textContent = '请将手掌放入镜头 ✨';
@@ -4324,8 +4858,49 @@
         if (extendedCount === 0) return 'fist';
         if (indexExt && !middleExt && !ringExt && !pinkyExt) return 'one';
         if (indexExt && middleExt && !ringExt && !pinkyExt) return 'peace';
+        // 🤟 ILY（我爱你：大拇指 + 食指 + 小指伸出，中指与无名指弯曲）
+        if (thumbExt && indexExt && pinkyExt && !middleExt && !ringExt) return 'ily';
+
         if (extendedCount >= 4 || (extendedCount === 3 && thumbExt)) return 'open';
         return null;
+      }
+
+      // 🫶 双手比心检测（两只手食指尖靠拢 + 大拇指尖靠拢，形成心形轮廓）
+      function isTwoHandHeartGesture(allHands, aspectRatio) {
+        if (!allHands || allHands.length < 2) return false;
+        const ar = (aspectRatio && aspectRatio > 0.3 && aspectRatio < 3) ? aspectRatio : (4 / 3);
+        const h1 = allHands[0], h2 = allHands[1];
+        if (!h1 || !h2 || h1.length < 21 || h2.length < 21) return false;
+        const d = (a, b) => Math.hypot((a.x - b.x) * ar, a.y - b.y);
+        const palm1 = Math.max(0.06, d(h1[0], h1[9]));
+        const palm2 = Math.max(0.06, d(h2[0], h2[9]));
+        const ref = (palm1 + palm2) * 0.5;
+        const indexTipDist = d(h1[8], h2[8]) / ref;
+        const thumbTipDist = d(h1[4], h2[4]) / ref;
+        const wristDist = d(h1[0], h2[0]) / ref;
+        // 双手食指尖靠近且拇指尖靠近，同时手腕分开构成拱形
+        return indexTipDist < 0.72 && thumbTipDist < 0.75 && wristDist > 0.75 && h1[8].y < h1[4].y + 0.08 && h2[8].y < h2[4].y + 0.08;
+      }
+
+      let handSwipeHistory = [];
+      let lastSwipeTriggerTs = 0;
+      let lastTwoHandHeartTs = 0;
+      let gestureGuideAutoTimer = null;
+      let gestureGuideShownOnce = false;
+
+      function showGestureGuideOverlay(autoHideMs) {
+        const el = $('gesture-guide-card');
+        if (!el) return;
+        el.classList.add('visible');
+        clearTimeout(gestureGuideAutoTimer);
+        if (autoHideMs > 0) {
+          gestureGuideAutoTimer = setTimeout(() => el.classList.remove('visible'), autoHideMs);
+        }
+      }
+      function hideGestureGuideOverlay() {
+        clearTimeout(gestureGuideAutoTimer);
+        const el = $('gesture-guide-card');
+        if (el) el.classList.remove('visible');
       }
 
       function getStableGestureFromHistory(nextGesture, requiredVotes, windowSize) {
@@ -4414,6 +4989,10 @@
 
           isCameraActive = true;
           $('gesture-cam-box').style.display = 'block';
+          if (!gestureGuideShownOnce) {
+            gestureGuideShownOnce = true;
+            showGestureGuideOverlay(5000);
+          }
           label.textContent = '关闭摄像头';
           statusBadge.textContent = mediapipeReadyWarm ? '🟢 手势魔法已就绪' : '🟡 画面已开启 · 模型即将就绪...';
 
@@ -4968,6 +5547,33 @@
         $('btn-mode-fist').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); setUniverse3DMode('fist', false); });
         $('btn-mode-open').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); setUniverse3DMode('open', false); });
         $('btn-mode-pinch').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); triggerPinchPhotoCloseup(); });
+        if ($('btn-mode-ily')) $('btn-mode-ily').addEventListener('click', () => setUniverse3DMode('ily', false));
+        if ($('btn-cam-guide')) $('btn-cam-guide').addEventListener('click', () => showGestureGuideOverlay(8000));
+        if ($('btn-close-gesture-guide')) $('btn-close-gesture-guide').addEventListener('click', () => hideGestureGuideOverlay());
+        if ($('btn-cam-privacy')) {
+          $('btn-cam-privacy').addEventListener('click', () => {
+            const box = $('gesture-cam-box');
+            const isPriv = box.classList.toggle('cam-privacy');
+            $('btn-cam-privacy').textContent = isPriv ? '👁️' : '🙈';
+            showToast(isPriv ? '🙈 已开启隐身模式（仅显示手部骨架）' : '👁️ 已恢复摄像头画面');
+          });
+        }
+        if ($('btn-cam-collapse')) {
+          $('btn-cam-collapse').addEventListener('click', () => {
+            const box = $('gesture-cam-box');
+            const isCol = box.classList.toggle('cam-collapsed');
+            $('btn-cam-collapse').textContent = isCol ? '➕' : '➖';
+          });
+        }
+        if ($('btn-crack-wax-seal')) {
+          $('btn-crack-wax-seal').addEventListener('click', (e) => { e.stopPropagation(); revealLetterPaperFromEnvelope(); });
+        }
+        if ($('letter-envelope-stage')) {
+          $('letter-envelope-stage').addEventListener('click', () => revealLetterPaperFromEnvelope());
+        }
+        if ($('btn-env-close')) {
+          $('btn-env-close').addEventListener('click', (e) => { e.stopPropagation(); $('handwritten-letter-modal').classList.remove('open'); });
+        }
         $('btn-toggle-cam').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); toggleMediaPipeCamera(e); });
         $('btn-open-voice-modal').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); openVoiceGiftModal(); });
 
@@ -5208,7 +5814,7 @@
             try {
               if (customTracks.length > 0 && customTracks[0].url && !customTracks[0].blob) {
                 const resp = await Promise.race([
-                  fetch(customTracks[0].url, { cache: 'force-cache' }),
+                  cachedMediaFetch(customTracks[0].url),
                   new Promise((_, rej) => setTimeout(() => rej(new Error('bgm timeout')), 12000))
                 ]);
                 if (resp && resp.ok) {
@@ -5230,7 +5836,7 @@
             try {
               if (savedVoiceBlobUrl && !savedVoiceBlobUrl.startsWith('blob:') && !savedVoiceBlobUrl.startsWith('data:')) {
                 const resp = await Promise.race([
-                  fetch(savedVoiceBlobUrl, { cache: 'force-cache' }),
+                  cachedMediaFetch(savedVoiceBlobUrl),
                   new Promise((_, rej) => setTimeout(() => rej(new Error('voice timeout')), 8000))
                 ]);
                 if (resp && resp.ok) {
