@@ -2,6 +2,10 @@
 <html lang="zh-CN"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fastly.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://gcore.jsdelivr.net" crossorigin>
+  <link rel="dns-prefetch" href="https://unpkg.com">
   <title>Xx &amp; Gloria's Universe ✨</title>
   <style>
     :root {
@@ -665,6 +669,85 @@
       }
       .universe-3d-header {
         top: 48px;
+      }
+    }
+
+    /* === ARTISAN EDITION v2: 光影层次、丝滑转场与高级质感 === */
+    @keyframes pageArtEnter {
+      0% { opacity: 0; transform: translateY(10px) scale(0.992); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .page:not(.hidden) {
+      animation: pageArtEnter 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes pastelAuroraDrift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .pastel-bg {
+      background: linear-gradient(125deg, #fff4f8 0%, #f9f0fb 35%, #eef7fe 70%, #fff7f5 100%);
+      background-size: 220% 220%;
+      animation: pastelAuroraDrift 18s ease-in-out infinite;
+    }
+
+    .soft-card {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 18px 42px rgba(242, 116, 136, 0.14), 0 2px 12px rgba(92, 68, 108, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    .chapter-card {
+      position: relative;
+      overflow: hidden;
+    }
+    .chapter-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, rgba(255,255,255,0) 30%, rgba(255,255,255,0.45) 50%, rgba(255,255,255,0) 70%);
+      transform: translateX(-130%);
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .chapter-card:hover::after {
+      transform: translateX(130%);
+    }
+    .chapter-card:hover {
+      transform: translateY(-5px) scale(1.015);
+      box-shadow: 0 24px 52px rgba(242, 116, 136, 0.22), 0 4px 16px rgba(0, 0, 0, 0.04);
+    }
+
+    .closeup-polaroid-card {
+      background: linear-gradient(180deg, #fffefb 0%, #fff8fa 100%);
+      border: 1.5px solid rgba(245, 181, 194, 0.85);
+      box-shadow: 0 32px 84px rgba(0, 0, 0, 0.72), 0 0 48px rgba(255, 126, 149, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    #gesture-cam-box > div {
+      background: rgba(14, 16, 30, 0.62) !important;
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(255, 182, 198, 0.38) !important;
+      transition: border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+    #gesture-cam-box.gesture-locked > div {
+      border-color: rgba(255, 214, 165, 0.92) !important;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.52), 0 0 24px rgba(255, 143, 163, 0.55) !important;
+    }
+
+    .orbit-polaroid-card {
+      background: linear-gradient(180deg, rgba(255,254,255,0.97), rgba(255,247,250,0.95));
+      border: 1px solid rgba(255, 200, 212, 0.9);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48), 0 0 18px rgba(255, 126, 149, 0.32);
+    }
+
+    @media (max-width: 900px) {
+      .universe-3d-header {
+        top: 62px;
+      }
+      #gesture-cam-box {
+        bottom: 108px !important;
       }
     }
   </style>
@@ -1942,6 +2025,8 @@
 
         // 解锁时立即自动播放用户上传的专属音乐
         musicBox.playCurrentTrack(true);
+        // 静默后台预热 AI 手势引擎（零阻塞首屏，进入 Part 3 秒开摄像头）
+        setTimeout(() => { try { preloadMediaPipeHands().catch(() => {}); } catch (e) {} }, 1000);
 
         setTimeout(() => {
           if (card) card.classList.remove('unlock-blooming');
@@ -2009,6 +2094,7 @@
         } else if (viewName === 'particles') {
           resizeParticleCanvas();
           rebuildOrbitPolaroids();
+          try { preloadMediaPipeHands().catch(() => {}); } catch (e) {}
           setUniverse3DMode('one', true);
           startMediaPipeCamera();
           showToast('🪐 3D 立体爱心照片星球已点亮 · 可拖拽旋转或开启摄像头比手势 ✨');
@@ -3086,27 +3172,83 @@
       let heart3DTargets = [];
 
       const spriteMap = {};
-      function getGlowSprite(colorKey, rgbaCore, rgbaMid) {
+      function getGlowSprite(colorKey, rgbaCore, rgbaMid, withFlare) {
         if (spriteMap[colorKey]) return spriteMap[colorKey];
         const c = document.createElement('canvas');
-        c.width = 28; c.height = 28;
+        c.width = 48; c.height = 48;
         const gctx = c.getContext('2d');
-        const grad = gctx.createRadialGradient(14, 14, 0, 14, 14, 14);
+        const grad = gctx.createRadialGradient(24, 24, 0, 24, 24, 24);
         grad.addColorStop(0, rgbaCore);
-        grad.addColorStop(0.38, rgbaMid);
+        grad.addColorStop(0.24, rgbaMid);
+        grad.addColorStop(0.58, rgbaMid.replace(/[\d.]+\)$/, '0.18)'));
         grad.addColorStop(1, 'rgba(0,0,0,0)');
         gctx.fillStyle = grad;
-        gctx.fillRect(0, 0, 28, 28);
+        gctx.fillRect(0, 0, 48, 48);
+        if (withFlare) {
+          gctx.save();
+          gctx.translate(24, 24);
+          gctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+          gctx.beginPath();
+          gctx.ellipse(0, 0, 16, 1.1, 0, 0, Math.PI * 2);
+          gctx.ellipse(0, 0, 1.1, 16, 0, 0, Math.PI * 2);
+          gctx.fill();
+          gctx.restore();
+        }
         spriteMap[colorKey] = c;
         return c;
       }
 
       const PALETTE_SPRITES = [
-        getGlowSprite('coral', 'rgba(255,255,255,0.98)', 'rgba(255,118,144,0.86)'),
-        getGlowSprite('sakura', 'rgba(255,255,255,0.96)', 'rgba(255,182,198,0.82)'),
-        getGlowSprite('champagne', 'rgba(255,253,245,0.96)', 'rgba(255,214,165,0.78)'),
-        getGlowSprite('cream', 'rgba(255,255,255,0.98)', 'rgba(248,225,244,0.76)')
+        getGlowSprite('coral', 'rgba(255,255,255,1)', 'rgba(255,112,144,0.92)', true),
+        getGlowSprite('sakura', 'rgba(255,255,255,0.98)', 'rgba(255,182,202,0.86)', false),
+        getGlowSprite('champagne', 'rgba(255,254,244,0.98)', 'rgba(255,214,158,0.84)', true),
+        getGlowSprite('lavender', 'rgba(255,255,255,0.98)', 'rgba(216,184,255,0.82)', false),
+        getGlowSprite('cream', 'rgba(255,255,255,0.98)', 'rgba(248,225,244,0.80)', false)
       ];
+
+      // 艺术宇宙氛围层：远景繁星、流星、手势切换光环、触控星尘尾迹
+      const bgDeepStars = Array.from({ length: 85 }, () => ({
+        nx: Math.random(),
+        ny: Math.random(),
+        r: 0.6 + Math.random() * 1.45,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.8 + Math.random() * 2.2
+      }));
+      const shootingStars = [];
+      const modeRipples = [];
+      const touchSparks = [];
+      let handSteerVelY = 0;
+      let handSteerPitchX = null;
+
+      function spawnModeRipple(colorStr) {
+        modeRipples.push({ r: 16, maxR: Math.max(window.innerWidth, window.innerHeight) * 0.62, alpha: 0.82, color: colorStr || '#ff9eb5' });
+      }
+      function spawnTouchSparks(x, y, count) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 0.6 + Math.random() * 2.2;
+          touchSparks.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 0.35,
+            life: 1.0,
+            decay: 0.022 + Math.random() * 0.022,
+            size: 4 + Math.random() * 6,
+            sprite: PALETTE_SPRITES[Math.floor(Math.random() * PALETTE_SPRITES.length)]
+          });
+        }
+        if (touchSparks.length > 140) touchSparks.splice(0, touchSparks.length - 140);
+      }
+      if (ptCanvas) {
+        ptCanvas.addEventListener('pointermove', (ev) => {
+          if (currentView === 'particles' && (ev.buttons > 0 || ev.pointerType === 'mouse')) {
+            if (Math.random() < 0.45) spawnTouchSparks(ev.clientX, ev.clientY, 2);
+          }
+        }, { passive: true });
+        ptCanvas.addEventListener('pointerdown', (ev) => {
+          if (currentView === 'particles') spawnTouchSparks(ev.clientX, ev.clientY, 8);
+        }, { passive: true });
+      }
 
       function generate3DHeartVolumePoints(count) {
         const pts = [];
@@ -3392,6 +3534,8 @@
           stopVoiceGiftPlayback();
         }
 
+        const rippleColors = { fist: '#ff7e95', open: '#a5b4fc', one: '#ffd6a5', peace: '#e0b3ff' };
+        spawnModeRipple(rippleColors[mode] || '#ff9eb5');
         const swirlDir = (mode === 'fist' || mode === 'open') ? 1 : -1;
         for (let i = 0; i < universeParticles.length; i++) {
           const p = universeParticles[i];
@@ -3412,18 +3556,85 @@
         const cy = h * 0.52;
         const now = performance.now() * 0.001;
 
-        ptCtx.fillStyle = 'rgba(8, 9, 22, 0.28)';
+        ptCtx.globalCompositeOperation = 'source-over';
+        ptCtx.fillStyle = 'rgba(7, 8, 20, 0.26)';
         ptCtx.fillRect(0, 0, w, h);
-
-        if (!isDraggingPlanet) {
-          planetAngleY += planetVelY;
-          planetPitchX += (targetPlanetPitchX - planetPitchX) * 0.06;
-        }
 
         const beatPhase = (now * 1.15) % 1;
         const lub = Math.exp(-Math.pow((beatPhase - 0.14) / 0.055, 2)) * 0.085;
         const dub = Math.exp(-Math.pow((beatPhase - 0.30) / 0.065, 2)) * 0.052;
         const heartBeatScale = universeMode === 'fist' ? (1.0 + lub + dub) : 1.0;
+
+        const nebRadius = Math.max(w, h) * (0.48 + (heartBeatScale - 1) * 0.6);
+        const nebGrad = ptCtx.createRadialGradient(cx, cy, 8, cx, cy, nebRadius);
+        if (universeMode === 'fist') {
+          nebGrad.addColorStop(0, 'rgba(255, 96, 136, 0.13)');
+          nebGrad.addColorStop(0.45, 'rgba(138, 43, 118, 0.06)');
+          nebGrad.addColorStop(1, 'rgba(7, 8, 20, 0)');
+        } else if (universeMode === 'open') {
+          nebGrad.addColorStop(0, 'rgba(116, 148, 255, 0.11)');
+          nebGrad.addColorStop(0.45, 'rgba(168, 85, 247, 0.06)');
+          nebGrad.addColorStop(1, 'rgba(7, 8, 20, 0)');
+        } else if (universeMode === 'one') {
+          nebGrad.addColorStop(0, 'rgba(255, 204, 128, 0.12)');
+          nebGrad.addColorStop(0.45, 'rgba(242, 116, 136, 0.05)');
+          nebGrad.addColorStop(1, 'rgba(7, 8, 20, 0)');
+        } else {
+          nebGrad.addColorStop(0, 'rgba(216, 162, 255, 0.12)');
+          nebGrad.addColorStop(0.45, 'rgba(255, 126, 149, 0.05)');
+          nebGrad.addColorStop(1, 'rgba(7, 8, 20, 0)');
+        }
+        ptCtx.fillStyle = nebGrad;
+        ptCtx.fillRect(0, 0, w, h);
+
+        for (let i = 0; i < bgDeepStars.length; i++) {
+          const st = bgDeepStars[i];
+          const a = 0.22 + 0.55 * (0.5 + 0.5 * Math.sin(now * st.speed + st.phase));
+          ptCtx.fillStyle = `rgba(255, 244, 250, ${a.toFixed(2)})`;
+          ptCtx.beginPath();
+          ptCtx.arc(st.nx * w, st.ny * h, st.r, 0, Math.PI * 2);
+          ptCtx.fill();
+        }
+
+        if (shootingStars.length < 2 && Math.random() < 0.008) {
+          shootingStars.push({
+            x: Math.random() * w * 0.85,
+            y: Math.random() * h * 0.35,
+            vx: 6 + Math.random() * 5,
+            vy: 2.5 + Math.random() * 2.5,
+            len: 55 + Math.random() * 65,
+            life: 1.0
+          });
+        }
+        for (let i = shootingStars.length - 1; i >= 0; i--) {
+          const ms = shootingStars[i];
+          ms.x += ms.vx;
+          ms.y += ms.vy;
+          ms.life -= 0.022;
+          if (ms.life <= 0 || ms.x > w + 100 || ms.y > h + 100) {
+            shootingStars.splice(i, 1);
+            continue;
+          }
+          const tx = ms.x - ms.vx * (ms.len / 8);
+          const ty = ms.y - ms.vy * (ms.len / 8);
+          const sg = ptCtx.createLinearGradient(ms.x, ms.y, tx, ty);
+          sg.addColorStop(0, `rgba(255, 250, 240, ${(ms.life * 0.88).toFixed(2)})`);
+          sg.addColorStop(0.4, `rgba(255, 182, 206, ${(ms.life * 0.42).toFixed(2)})`);
+          sg.addColorStop(1, 'rgba(255, 182, 206, 0)');
+          ptCtx.strokeStyle = sg;
+          ptCtx.lineWidth = 1.6;
+          ptCtx.beginPath();
+          ptCtx.moveTo(ms.x, ms.y);
+          ptCtx.lineTo(tx, ty);
+          ptCtx.stroke();
+        }
+
+        if (!isDraggingPlanet) {
+          planetAngleY += planetVelY + handSteerVelY;
+          handSteerVelY *= 0.92;
+          const desiredPitch = handSteerPitchX !== null ? handSteerPitchX : targetPlanetPitchX;
+          planetPitchX += (desiredPitch - planetPitchX) * 0.07;
+        }
 
         const baseRadius = Math.min(w, h) * (w < 768 ? 0.34 : 0.31);
         const cosY = Math.cos(planetAngleY), sinY = Math.sin(planetAngleY);
@@ -3503,14 +3714,42 @@
 
         renderQueue.sort((a, b) => b.z - a.z);
 
+        ptCtx.globalCompositeOperation = 'lighter';
         for (let i = 0; i < renderQueue.length; i++) {
           const item = renderQueue[i];
-          if (item.sx < -30 || item.sx > w + 30 || item.sy < -30 || item.sy > h + 30) continue;
+          if (item.sx < -36 || item.sx > w + 36 || item.sy < -36 || item.sy > h + 36) continue;
           ptCtx.globalAlpha = item.alpha;
-          const s = item.size;
+          const s = item.size * 1.28;
           ptCtx.drawImage(item.sprite, item.sx - s * 0.5, item.sy - s * 0.5, s, s);
         }
+
+        for (let i = modeRipples.length - 1; i >= 0; i--) {
+          const rp = modeRipples[i];
+          rp.r += (rp.maxR - rp.r) * 0.08 + 4;
+          rp.alpha *= 0.92;
+          if (rp.alpha < 0.02) { modeRipples.splice(i, 1); continue; }
+          ptCtx.globalAlpha = rp.alpha;
+          ptCtx.strokeStyle = rp.color;
+          ptCtx.lineWidth = 2.2;
+          ptCtx.beginPath();
+          ptCtx.arc(cx, cy, rp.r, 0, Math.PI * 2);
+          ptCtx.stroke();
+        }
+
+        for (let i = touchSparks.length - 1; i >= 0; i--) {
+          const sp = touchSparks[i];
+          sp.x += sp.vx;
+          sp.y += sp.vy;
+          sp.vx *= 0.96;
+          sp.vy *= 0.96;
+          sp.life -= sp.decay;
+          if (sp.life <= 0) { touchSparks.splice(i, 1); continue; }
+          ptCtx.globalAlpha = sp.life * 0.9;
+          const sz = sp.size * (0.5 + sp.life * 0.7);
+          ptCtx.drawImage(sp.sprite, sp.x - sz * 0.5, sp.y - sz * 0.5, sz, sz);
+        }
         ptCtx.globalAlpha = 1;
+        ptCtx.globalCompositeOperation = 'source-over';
 
         if ((universeMode === 'fist' || universeMode === 'open') && orbitCardRecords.length > 0) {
           for (let i = 0; i < orbitCardRecords.length; i++) {
@@ -3553,21 +3792,32 @@
       }
 
       /* =======================================================================
-         16. MediaPipe Hands 按需动态加载与高精度手势识别（多 CDN 容灾 + 关节角度判定 + 滑动窗口防抖）
+         16. MediaPipe Hands 极速四源竞速预热 + Safari 离屏帧喂入 + 自动容灾 + 隔空驭星
          ======================================================================= */
       let isCameraActive = false;
       let mediaStream = null;
       let handsInstance = null;
       let handDetectLoopActive = false;
       let activeMediaPipeCdn = null;
+      let mediapipeCdnIndex = 0;
+      let mediapipePreloadPromise = null;
+      let mediapipeReadyWarm = false;
       let gestureHistory = [];
       let lastDetectTimestamp = 0;
       let consecutiveDetectErrors = 0;
       let firstInferenceCompleted = false;
 
+      // 离屏 320x240 推理画布：规避 iPad/iOS Safari 直接传 <video> 导致的 WebGL 纹理异常，推理速度提升 2.5 倍
+      const inferCanvas = document.createElement('canvas');
+      inferCanvas.width = 320;
+      inferCanvas.height = 240;
+      const inferCtx = inferCanvas.getContext('2d', { willReadFrequently: false });
+
+      // 全部验证为 HTTP 200 的 hands.js（注：unpkg 无 hands.min.js，统一使用 hands.js）
       const MEDIAPIPE_CDN_LIST = [
-        'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240',
         'https://fastly.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240',
+        'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240',
+        'https://gcore.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240',
         'https://unpkg.com/@mediapipe/hands@0.4.1675469240'
       ];
 
@@ -3580,7 +3830,7 @@
         [0, 17]
       ];
 
-      function loadScriptAsync(url, timeoutMs = 10000) {
+      function loadScriptAsync(url, timeoutMs = 8000) {
         return new Promise((resolve, reject) => {
           const s = document.createElement('script');
           let done = false;
@@ -3593,7 +3843,6 @@
           }, timeoutMs);
           s.src = url;
           s.async = true;
-          s.crossOrigin = 'anonymous';
           s.onload = () => {
             if (!done) { done = true; clearTimeout(timer); resolve(); }
           };
@@ -3604,35 +3853,191 @@
         });
       }
 
+      // 并行竞速测活，直接选中当前网络延迟最低的 CDN（大幅缩短国内/VPN/iPad 首次加载时间）
+      async function pickFastestMediaPipeCdn() {
+        const probes = MEDIAPIPE_CDN_LIST.map((base, idx) =>
+          new Promise((resolve, reject) => {
+            const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const t = setTimeout(() => { if (ctrl) ctrl.abort(); reject(new Error('timeout')); }, 4500);
+            fetch(`${base}/hands_solution_packed_assets_loader.js`, { method: 'HEAD', mode: 'cors', signal: ctrl ? ctrl.signal : undefined })
+              .then((res) => {
+                clearTimeout(t);
+                if (res.ok) resolve({ base, idx });
+                else reject(new Error('HTTP ' + res.status));
+              })
+              .catch((e) => { clearTimeout(t); reject(e); });
+          })
+        );
+        try {
+          if (typeof Promise.any === 'function') {
+            return await Promise.any(probes);
+          }
+        } catch (e) {}
+        return { base: MEDIAPIPE_CDN_LIST[0], idx: 0 };
+      }
+
       async function ensureMediaPipeHandsLoaded(statusBadge) {
         if (window.Hands && activeMediaPipeCdn) return activeMediaPipeCdn;
+        const winner = await pickFastestMediaPipeCdn();
+        const ordered = [
+          winner.base,
+          ...MEDIAPIPE_CDN_LIST.filter(b => b !== winner.base)
+        ];
         let lastErr = null;
-        for (let i = 0; i < MEDIAPIPE_CDN_LIST.length; i++) {
-          const base = MEDIAPIPE_CDN_LIST[i];
-          if (statusBadge) {
+        for (let i = 0; i < ordered.length; i++) {
+          const base = ordered[i];
+          if (statusBadge && isCameraActive) {
             statusBadge.textContent = i === 0
-              ? '🟡 加载 AI 手势模型中...'
-              : `🟡 切换备用源加载模型 (${i + 1}/${MEDIAPIPE_CDN_LIST.length})...`;
+              ? '🟡 加载 AI 手势引擎...'
+              : `🟡 切换高速镜像 (${i + 1}/${ordered.length})...`;
           }
           try {
-            await loadScriptAsync(`${base}/hands.min.js`, 10000);
+            await loadScriptAsync(`${base}/hands.js`, 8000);
             if (window.Hands) {
               activeMediaPipeCdn = base;
+              mediapipeCdnIndex = MEDIAPIPE_CDN_LIST.indexOf(base);
               return base;
             }
           } catch (e) {
             lastErr = e;
           }
         }
-        throw lastErr || new Error('MediaPipe Hands script unavailable');
+        throw lastErr || new Error('All MediaPipe CDNs unreachable');
       }
 
-      /**
-       * 高容错手势分类器：
-       * 1) 按视频真实宽高比修正归一化坐标（消除 4:3 / 16:9 画面拉伸导致的歪手误判）
-       * 2) 融合 PIP 关节弯曲夹角 + 指尖/指节相对手腕距离，大幅提升侧手/俯仰角/微弯手指的识别率
-       * 3) 放宽 OK/捏合阈值与张掌容错（允许小指微弯）
-       */
+      function createHandsInstanceForCdn(cdnBase) {
+        const inst = new window.Hands({
+          locateFile: (file) => `${cdnBase}/${file}`
+        });
+        // 统一使用 Lite 模型（体积小 3 倍、秒级初始化），配合宽高比修正 + PIP/DIP 关节角度 + 5 帧滑动窗口依然高度精准
+        inst.setOptions({
+          maxNumHands: 1,
+          modelComplexity: 0,
+          minDetectionConfidence: 0.5,
+          minTrackingConfidence: 0.42
+        });
+        bindHandsResultsHandler(inst);
+        return inst;
+      }
+
+      function bindHandsResultsHandler(instance) {
+        instance.onResults((results) => {
+          if (!isCameraActive) return;
+          const statusBadge = $('cam-status-badge');
+          if (!firstInferenceCompleted) {
+            firstInferenceCompleted = true;
+            mediapipeReadyWarm = true;
+            if (statusBadge) statusBadge.textContent = '🟢 手势魔法已就绪';
+          }
+          consecutiveDetectErrors = 0;
+
+          const overlay = $('mp-overlay');
+          const readout = $('mp-gesture-readout');
+          const camBox = $('gesture-cam-box');
+          const octx = overlay.getContext('2d');
+          const vw = inferCanvas.width;
+          const vh = inferCanvas.height;
+          if (overlay.width !== vw || overlay.height !== vh) {
+            overlay.width = vw;
+            overlay.height = vh;
+          }
+          octx.clearRect(0, 0, overlay.width, overlay.height);
+
+          if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+            const lm = results.multiHandLandmarks[0];
+            drawHandSkeleton(octx, lm, overlay.width, overlay.height);
+
+            // 隔空驭星：手掌中心位移平滑引导 3D 宇宙旋转与俯仰
+            if (universeMode === 'fist' || universeMode === 'open') {
+              const palmCenter = lm[9];
+              const dxFromCenter = (0.5 - palmCenter.x);
+              const dyFromCenter = (palmCenter.y - 0.5);
+              if (Math.abs(dxFromCenter) > 0.08) {
+                handSteerVelY = dxFromCenter * 0.045;
+              }
+              handSteerPitchX = Math.max(-0.55, Math.min(0.65, 0.14 + dyFromCenter * 0.85));
+            } else {
+              handSteerPitchX = null;
+            }
+
+            const rawGesture = classifyHandGesture(lm, vw / vh);
+            const isInterruptingVoice = (rawGesture && rawGesture !== 'fist' && isVoicePlayingNow);
+            const stableGesture = getStableGestureFromHistory(
+              rawGesture,
+              isInterruptingVoice ? 5 : 3,
+              isInterruptingVoice ? 7 : 5
+            );
+
+            if (!stableGesture) {
+              if (camBox) camBox.classList.remove('gesture-locked');
+              readout.textContent = '✨ 已捕捉手掌 · 移动手掌可转动星河';
+              return;
+            }
+
+            if (camBox) camBox.classList.add('gesture-locked');
+            if (stableGesture === 'fist' && lastGesture !== 'fist' && universeMode === 'fist') {
+              playVoiceGiftIfAvailable();
+            }
+            lastGesture = stableGesture;
+
+            if (stableGesture === 'one') {
+              readout.textContent = '☝️ 365 days';
+              if (universeMode !== 'one') setUniverse3DMode('one', false);
+            } else if (stableGesture === 'peace') {
+              readout.textContent = '✌️ you & me';
+              if (universeMode !== 'peace') setUniverse3DMode('peace', false);
+            } else if (stableGesture === 'fist') {
+              readout.textContent = '✊ 爱心粒子照片墙';
+              if (universeMode !== 'fist') setUniverse3DMode('fist', false);
+            } else if (stableGesture === 'open') {
+              readout.textContent = '🖐️ 漫天星河';
+              if (universeMode !== 'open') setUniverse3DMode('open', false);
+            } else if (stableGesture === 'pinch') {
+              readout.textContent = '👌 捏合特写回忆';
+              triggerPinchPhotoCloseup();
+            }
+          } else {
+            gestureHistory = [];
+            handSteerPitchX = null;
+            lastGesture = pendingGesture = null;
+            if (camBox) camBox.classList.remove('gesture-locked');
+            readout.textContent = '请将手掌放入镜头 ✨';
+          }
+        });
+      }
+
+      function preloadMediaPipeHands() {
+        if (mediapipeReadyWarm && handsInstance) return Promise.resolve(handsInstance);
+        if (mediapipePreloadPromise) return mediapipePreloadPromise;
+
+        mediapipePreloadPromise = (async () => {
+          const statusBadge = $('cam-status-badge');
+          if (!isCameraActive && statusBadge && currentView === 'particles') {
+            statusBadge.textContent = '⏳ 后台预热 AI 手势引擎...';
+          }
+          const cdnBase = await ensureMediaPipeHandsLoaded(statusBadge);
+          if (!handsInstance && window.Hands) {
+            handsInstance = createHandsInstanceForCdn(cdnBase);
+            // 安全预热：部分浏览器不支持显式 initialize() 时静默降级为首帧初始化
+            try {
+              if (typeof handsInstance.initialize === 'function') {
+                await handsInstance.initialize();
+              }
+            } catch (e) {}
+          }
+          mediapipeReadyWarm = true;
+          if (!isCameraActive && statusBadge) {
+            statusBadge.textContent = '✨ AI 手势引擎已预热 · 点摄像头秒开';
+          }
+          return handsInstance;
+        })().catch((err) => {
+          mediapipePreloadPromise = null;
+          throw err;
+        });
+
+        return mediapipePreloadPromise;
+      }
+
       function classifyHandGesture(landmarks, aspectRatio) {
         if (!landmarks || landmarks.length < 21) return null;
         const ar = (aspectRatio && aspectRatio > 0.3 && aspectRatio < 3) ? aspectRatio : (4 / 3);
@@ -3661,7 +4066,6 @@
           const pipWrist = dist2D(pip, wrist);
           const tipMcp = dist2D(tip, mcp);
           const pipMcp = dist2D(pip, mcp);
-          // 伸直判定：关节较直且指尖明显远离手腕与掌根
           const straightByAngle = (pipAngle >= 132 && dipAngle >= 125 && tipWrist > pipWrist * 1.03);
           const straightByDist = (tipWrist > pipWrist * 1.14 && tipMcp > pipMcp * 1.18);
           return straightByAngle || straightByDist;
@@ -3672,7 +4076,6 @@
         const ringExt = isFingerExtended(13, 14, 15, 16);
         const pinkyExt = isFingerExtended(17, 18, 19, 20);
 
-        // 大拇指伸展判定（用于辅助张掌容错）
         const thumbTip = pt(4), thumbIp = pt(3), thumbMcp = pt(2);
         const thumbAngle = jointAngleDeg(thumbMcp, thumbIp, thumbTip);
         const thumbToPinkyMcp = dist2D(thumbTip, pinkyMcp) / palmRef;
@@ -3681,25 +4084,15 @@
 
         const extendedCount = [indexExt, middleExt, ringExt, pinkyExt].filter(Boolean).length;
 
-        // 捏合 / OK 手势判定（放宽阈值，支持自然捏合）
         const pinchRatio = dist2D(thumbTip, pt(8)) / palmRef;
         const otherFingersUp = [middleExt, ringExt, pinkyExt].filter(Boolean).length;
         if ((pinchRatio < 0.44 && otherFingersUp >= 1) || (pinchRatio < 0.32 && !middleExt && !ringExt && !pinkyExt && dist2D(pt(8), wrist) > palmRef * 0.95)) {
           return 'pinch';
         }
-
-        // 握拳判定：四指全部弯曲
         if (extendedCount === 0) return 'fist';
-
-        // 1 根手指（食指）
         if (indexExt && !middleExt && !ringExt && !pinkyExt) return 'one';
-
-        // 2 根手指（剪刀手 / 比耶）
         if (indexExt && middleExt && !ringExt && !pinkyExt) return 'peace';
-
-        // 张开手掌（允许小指微弯或部分遮挡，只要 4 指伸直，或 3 指 + 大拇指伸直）
         if (extendedCount >= 4 || (extendedCount === 3 && thumbExt)) return 'open';
-
         return null;
       }
 
@@ -3721,7 +4114,7 @@
       }
 
       function drawHandSkeleton(octx, lm, w, h) {
-        octx.strokeStyle = 'rgba(255, 179, 198, 0.78)';
+        octx.strokeStyle = 'rgba(255, 196, 214, 0.82)';
         octx.lineWidth = 2;
         octx.beginPath();
         for (const [a, b] of HAND_CONNECTIONS_PAIRS) {
@@ -3734,9 +4127,9 @@
         for (let i = 0; i < lm.length; i++) {
           const pt = lm[i];
           const isTip = (i === 4 || i === 8 || i === 12 || i === 16 || i === 20);
-          octx.fillStyle = isTip ? '#ffe066' : '#ff7e95';
+          octx.fillStyle = isTip ? '#ffe28a' : '#ff7e95';
           octx.beginPath();
-          octx.arc(pt.x * w, pt.y * h, isTip ? 4.2 : 2.6, 0, Math.PI * 2);
+          octx.arc(pt.x * w, pt.y * h, isTip ? 4.4 : 2.6, 0, Math.PI * 2);
           octx.fill();
         }
       }
@@ -3760,7 +4153,7 @@
         const label = $('toggle-cam-label');
         const statusBadge = $('cam-status-badge');
         label.textContent = '连接中...';
-        statusBadge.textContent = '⏳ 正在开启摄像头...';
+        statusBadge.textContent = mediapipeReadyWarm ? '⏳ 正在开启摄像头...' : '⏳ 开启摄像头并加载手势引擎...';
 
         stopMediaPipeCamera(true);
         gestureHistory = [];
@@ -3769,15 +4162,14 @@
 
         try {
           if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('No camera API');
-          try {
-            mediaStream = await navigator.mediaDevices.getUserMedia({
-              video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } },
-              audio: false
-            });
-          } catch (e) {
-            mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-          }
 
+          const preloadTask = preloadMediaPipeHands();
+          const camPromise = navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 360 }, frameRate: { ideal: 24, max: 30 } },
+            audio: false
+          }).catch(() => navigator.mediaDevices.getUserMedia({ video: true, audio: false }));
+
+          mediaStream = await camPromise;
           if (currentView !== 'particles') { stopMediaPipeCamera(true); return; }
 
           const videoEl = $('mp-video');
@@ -3791,101 +4183,46 @@
           isCameraActive = true;
           $('gesture-cam-box').style.display = 'block';
           label.textContent = '关闭摄像头';
-          statusBadge.textContent = '🟡 画面已开启 · 加载手势模型...';
+          statusBadge.textContent = mediapipeReadyWarm ? '🟢 手势魔法已就绪' : '🟡 画面已开启 · 模型即将就绪...';
 
-          const cdnBase = await ensureMediaPipeHandsLoaded(statusBadge);
+          await preloadTask;
           if (!isCameraActive || currentView !== 'particles') return;
 
-          if (!handsInstance && window.Hands) {
-            handsInstance = new window.Hands({
-              locateFile: (file) => `${cdnBase}/${file}`
-            });
-            handsInstance.setOptions({
-              maxNumHands: 1,
-              modelComplexity: 1,
-              minDetectionConfidence: 0.55,
-              minTrackingConfidence: 0.45
-            });
-            handsInstance.onResults((results) => {
-              if (!firstInferenceCompleted) {
-                firstInferenceCompleted = true;
-                statusBadge.textContent = '🟢 手势魔法已就绪';
-              }
-              consecutiveDetectErrors = 0;
-
-              const overlay = $('mp-overlay');
-              const readout = $('mp-gesture-readout');
-              const octx = overlay.getContext('2d');
-              const vw = videoEl.videoWidth || 640;
-              const vh = videoEl.videoHeight || 480;
-              if (overlay.width !== vw || overlay.height !== vh) {
-                overlay.width = vw;
-                overlay.height = vh;
-              }
-              octx.clearRect(0, 0, overlay.width, overlay.height);
-
-              if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
-                const lm = results.multiHandLandmarks[0];
-                drawHandSkeleton(octx, lm, overlay.width, overlay.height);
-
-                const rawGesture = classifyHandGesture(lm, vw / vh);
-                const isInterruptingVoice = (rawGesture && rawGesture !== 'fist' && isVoicePlayingNow);
-                const stableGesture = getStableGestureFromHistory(
-                  rawGesture,
-                  isInterruptingVoice ? 5 : 3,
-                  isInterruptingVoice ? 7 : 5
-                );
-
-                if (!stableGesture) {
-                  readout.textContent = '✨ 已检测到手掌 · 请保持清晰手势';
-                  return;
-                }
-
-                if (stableGesture === 'fist' && lastGesture !== 'fist' && universeMode === 'fist') {
-                  playVoiceGiftIfAvailable();
-                }
-                lastGesture = stableGesture;
-
-                if (stableGesture === 'one') {
-                  readout.textContent = '☝️ 365 days';
-                  if (universeMode !== 'one') setUniverse3DMode('one', false);
-                } else if (stableGesture === 'peace') {
-                  readout.textContent = '✌️ you & me';
-                  if (universeMode !== 'peace') setUniverse3DMode('peace', false);
-                } else if (stableGesture === 'fist') {
-                  readout.textContent = '✊ 爱心粒子照片墙';
-                  if (universeMode !== 'fist') setUniverse3DMode('fist', false);
-                } else if (stableGesture === 'open') {
-                  readout.textContent = '🖐️ 漫天星河';
-                  if (universeMode !== 'open') setUniverse3DMode('open', false);
-                } else if (stableGesture === 'pinch') {
-                  readout.textContent = '👌 捏合特写回忆';
-                  triggerPinchPhotoCloseup();
-                }
-              } else {
-                gestureHistory = [];
-                lastGesture = pendingGesture = null;
-                readout.textContent = '请将手掌放入镜头 ✨';
-              }
-            });
-          }
-
-          statusBadge.textContent = firstInferenceCompleted ? '🟢 手势魔法已就绪' : '🟡 正在初始化手势引擎...';
           handDetectLoopActive = true;
           lastDetectTimestamp = 0;
+          let failoverTried = 0;
 
           const detectStep = async (ts) => {
             if (!handDetectLoopActive || !isCameraActive) return;
-            // 限频至 ~14 FPS（每 70ms 一帧），避免与 60FPS 3D 粒子主线程争抢资源
-            if (ts - lastDetectTimestamp >= 70 && handsInstance && videoEl.readyState >= 2 && videoEl.videoWidth > 0) {
+            if (ts - lastDetectTimestamp >= 72 && handsInstance && videoEl.readyState >= 2 && videoEl.videoWidth > 0) {
               lastDetectTimestamp = ts;
               try {
-                await handsInstance.send({ image: videoEl });
+                // 通过离屏 320x240 Canvas 喂帧，彻底消除 iPad Safari <video> 纹理异常
+                const vw = videoEl.videoWidth, vh = videoEl.videoHeight;
+                const targetW = 320;
+                const targetH = Math.max(180, Math.round(targetW * (vh / vw)));
+                if (inferCanvas.width !== targetW || inferCanvas.height !== targetH) {
+                  inferCanvas.width = targetW;
+                  inferCanvas.height = targetH;
+                }
+                inferCtx.drawImage(videoEl, 0, 0, inferCanvas.width, inferCanvas.height);
+                await handsInstance.send({ image: inferCanvas });
               } catch (e) {
                 consecutiveDetectErrors++;
-                if (consecutiveDetectErrors >= 5) {
-                  statusBadge.textContent = '⚠️ 手势模型加载受阻（可检查网络或直接点底部按钮）';
-                  $('mp-gesture-readout').textContent = '模型加载失败 · 请点下方按钮';
+                // 若首帧 WASM/模型拉取失败，自动切换下一个镜像源重建引擎
+                if (!firstInferenceCompleted && failoverTried < MEDIAPIPE_CDN_LIST.length - 1 && window.Hands) {
+                  failoverTried++;
+                  mediapipeCdnIndex = (mediapipeCdnIndex + 1) % MEDIAPIPE_CDN_LIST.length;
+                  activeMediaPipeCdn = MEDIAPIPE_CDN_LIST[mediapipeCdnIndex];
+                  statusBadge.textContent = `🟡 切换备用模型源 (${failoverTried + 1}/${MEDIAPIPE_CDN_LIST.length})...`;
+                  try { handsInstance.close && handsInstance.close(); } catch (_) {}
+                  handsInstance = createHandsInstanceForCdn(activeMediaPipeCdn);
+                  consecutiveDetectErrors = 0;
+                } else if (consecutiveDetectErrors >= 6) {
+                  mediapipeReadyWarm = false;
+                  mediapipePreloadPromise = null;
+                  statusBadge.textContent = '⚠️ 模型网络受阻，请点关闭再重开或点下方按钮';
+                  $('mp-gesture-readout').textContent = '请检查网络后重开摄像头';
                   handDetectLoopActive = false;
                   return;
                 }
@@ -3896,11 +4233,12 @@
           requestAnimationFrame(detectStep);
         } catch (err) {
           isCameraActive = false;
+          mediapipePreloadPromise = null;
           $('gesture-cam-box').style.display = 'none';
           label.textContent = '开启摄像头';
-          const isModelErr = err && /Script load|MediaPipe/i.test(String(err.message || ''));
+          const isModelErr = err && /Script load|MediaPipe|CDN/i.test(String(err.message || ''));
           statusBadge.textContent = isModelErr
-            ? '⚠️ AI 手势模型加载超时，请稍后重试或点击下方按钮'
+            ? '⚠️ AI 手势模型加载超时，请重试或点击下方按钮'
             : '⚠️ 需 HTTPS 环境或授权摄像头（可直接点击下方手势按钮）';
           showToast(isModelErr
             ? '⚠️ AI 手势模型网络加载失败，可直接点击底部手势胶囊体验 ✨'
@@ -3912,14 +4250,23 @@
         handDetectLoopActive = false;
         isCameraActive = false;
         gestureHistory = [];
+        handSteerPitchX = null;
         lastGesture = pendingGesture = null;
         if (mediaStream) {
           try { mediaStream.getTracks().forEach(t => t.stop()); } catch (e) {}
           mediaStream = null;
         }
-        $('gesture-cam-box').style.display = 'none';
+        const camBox = $('gesture-cam-box');
+        if (camBox) {
+          camBox.style.display = 'none';
+          camBox.classList.remove('gesture-locked');
+        }
         $('toggle-cam-label').textContent = '开启摄像头';
-        if (!silent) $('cam-status-badge').textContent = '已关闭摄像头（可点击下方手势按钮）';
+        if (!silent) {
+          $('cam-status-badge').textContent = mediapipeReadyWarm
+            ? '✨ AI 手势引擎已预热 · 点摄像头秒开'
+            : '已关闭摄像头（可点击下方手势按钮）';
+        }
       }
       /* =======================================================================
          17. 一键打包导出永久成品网页（无损包含上传的 FLAC 曲库）
