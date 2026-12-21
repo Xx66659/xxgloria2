@@ -1316,6 +1316,48 @@
       vertical-align: middle;
     }
 
+  
+    /* 转场中心电影章节字幕微光 */
+    #cinematic-scene-bridge .bridge-whisper {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0.92);
+      font-family: "Songti SC", "STSong", Georgia, serif;
+      font-size: clamp(16px, 3vw, 24px);
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: #d64b66;
+      text-shadow: 0 2px 24px rgba(242, 116, 136, 0.35);
+      opacity: 0;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    #cinematic-scene-bridge.mode-portal-dark .bridge-whisper {
+      color: #ffe3ec;
+      text-shadow: 0 0 28px rgba(255, 143, 163, 0.85);
+    }
+    #cinematic-scene-bridge.mode-sakura-sweep .bridge-whisper,
+    #cinematic-scene-bridge.mode-portal-dark .bridge-whisper,
+    #cinematic-scene-bridge.mode-portal-light .bridge-whisper,
+    #cinematic-scene-bridge.mode-mist-fade .bridge-whisper {
+      animation: cinemaWhisperGlow 0.82s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes cinemaWhisperGlow {
+      0%   { opacity: 0; transform: translate(-50%, -44%) scale(0.92); letter-spacing: 0.16em; }
+      38%  { opacity: 1; transform: translate(-50%, -50%) scale(1.0); letter-spacing: 0.24em; }
+      68%  { opacity: 1; transform: translate(-50%, -50%) scale(1.02); }
+      100% { opacity: 0; transform: translate(-50%, -56%) scale(1.06); letter-spacing: 0.28em; }
+    }
+    /* 页面切入柔光微缩放 */
+    .page.cinema-view-enter {
+      animation: cinemaPageArrive 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes cinemaPageArrive {
+      0%   { opacity: 0.25; transform: scale(1.025); }
+      100% { opacity: 1;    transform: scale(1); }
+    }
+
   </style>
 
   <!-- 首屏兜底事件引擎：在 <head> 中立即初始化门禁校验与用户上传曲目自动播放触发 -->
@@ -1396,6 +1438,7 @@
   <div id="cinematic-scene-bridge" aria-hidden="true">
     <div class="bridge-veil"></div>
     <div class="bridge-portal"></div>
+    <div class="bridge-whisper" id="bridge-whisper"></div>
   </div>
 
   <!-- 全局极简章节星轨直连胶囊 -->
@@ -2869,12 +2912,27 @@
           endDelay = 880;
         }
 
+        const whisperMap = {
+          hub: '✦ Xx & Gloria · Universe ✦',
+          map: 'PART I · 山河星图',
+          countdown: 'PART II · 时光胶囊',
+          particles: 'PART III · 3D 爱心星球'
+        };
+        const whisperEl = $('bridge-whisper');
+        if (whisperEl) whisperEl.textContent = whisperMap[viewName] || '';
+
         bridge.className = '';
         void bridge.offsetWidth;
         bridge.classList.add(modeClass);
 
         setTimeout(() => {
           applyViewImmediate(viewName, prevView);
+          const nextEl = $('view-' + viewName);
+          if (nextEl) {
+            nextEl.classList.remove('cinema-view-enter');
+            void nextEl.offsetWidth;
+            nextEl.classList.add('cinema-view-enter');
+          }
         }, swapDelay);
 
         setTimeout(() => {
@@ -3286,7 +3344,8 @@
         amapLoadPromise = (async () => {
           const AMAP_URLS = [
             'https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json',
-            'https://fastly.jsdelivr.net/gh/echarts-maps/echarts-china-provinces-js@master/china.json'
+            'https://geojson.cn/api/china/100000.json',
+            'https://fastly.jsdelivr.net/gh/longwosion/geojson-map-china@master/china.json'
           ];
           const CACHE_KEY = 'https://xx-gloria.local/amap-china-100000-full-v3.json';
 
@@ -3311,7 +3370,7 @@
             try {
               const ctrl = new AbortController();
               const timer = setTimeout(() => ctrl.abort(), 5500);
-              const resp = await fetch(url, { mode: 'cors', signal: ctrl.signal });
+              const resp = await fetch(url, { mode: 'cors', referrerPolicy: 'no-referrer', signal: ctrl.signal });
               clearTimeout(timer);
               if (!resp.ok) continue;
               const text = await resp.text();
@@ -6779,8 +6838,7 @@
           } catch (e) {}
         }
       })();
-    })();
-  
+    
       /* =====================================================================
          CREATIVE ENGINES:
          1. Photo Ambient Color (Codrops Atmospheric Depth Gallery)
@@ -6948,7 +7006,7 @@
 
           let audioBoost = 0;
           try {
-            if (typeof getAudioEnergy === 'function') audioBoost = getAudioEnergy();
+            if (typeof getLiveAudioEnergy === 'function') audioBoost = getLiveAudioEnergy();
           } catch (e) {}
 
           phase += 0.032 + audioBoost * 0.035;
@@ -7014,7 +7072,10 @@
         }
       })();
 
-    </script>
+    
+    })();
+  
+</script>
 
 
 </body></html>
